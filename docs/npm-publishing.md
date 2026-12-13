@@ -8,6 +8,27 @@ All `@ccatto/*` packages are published to [npmjs.com](https://www.npmjs.com/sett
 - **Scope:** `@ccatto` (tied to npm username `ccatto`)
 - **Packages page:** https://www.npmjs.com/settings/ccatto/packages
 
+> **⚠️ Two accounts? Use `ccatto`.** The `@ccatto` scope is owned by the npm
+> user **`ccatto`** — tokens must be generated while logged in as that account,
+> not any other personal npm account. Verify before generating a token:
+> - On the web: the avatar/username top-right of npmjs.com must read **ccatto**.
+> - In a terminal: `npm whoami` must print `ccatto` (run `npm login` if not).
+
+## Where is the token? (quick answer)
+
+- **The live token lives only in the GitHub repo secret `NPM_TOKEN`** — not on
+  npm. npm shows a granular token's value **once, at creation**, then never
+  again, so there's nothing to "look up" on npm. You can only overwrite it.
+- **To generate a NEW token:** npm → avatar menu → **Access Tokens**, or go
+  straight to **https://www.npmjs.com/settings/ccatto/tokens** (this is the
+  *tokens* page — note it is different from the *packages* page
+  `.../ccatto/packages`, which lists published packages, not tokens).
+- **To install the token:** paste it into the GitHub repo secret at
+  https://github.com/ccatto/catto-packages/settings/secrets/actions → `NPM_TOKEN`.
+
+See [NPM_TOKEN](#npm_token-granular-access-token) below for the exact token
+settings and the full rotation steps.
+
 ## NPM_TOKEN (Granular Access Token)
 
 The GitHub Actions publish workflow uses an `NPM_TOKEN` secret to authenticate with npm.
@@ -19,10 +40,16 @@ The GitHub Actions publish workflow uses an `NPM_TOKEN` secret to authenticate w
 | **Token name** | `NPM_TOKEN` |
 | **Description** | Automation token for publishing @ccatto/* packages to npmjs.com |
 | **Expiration** | 90 days (maximum for granular tokens) |
-| **Packages and scopes** | Read and write |
+| **Packages and scopes** | Read and write — scope to `@ccatto` (all packages) |
 | **Organizations** | No access |
 | **IP ranges** | Blank (GitHub Actions uses dynamic IPs) |
-| **Bypass 2FA** | No (unchecked) |
+| **Bypass 2FA** | **Yes (checked)** — required so CI can publish unattended while the `ccatto` account enforces 2FA on writes. (See the deprecation note below.) |
+
+> **⏳ Bypass-2FA tokens are being retired (npm, Jan 2027).** npm is phasing out
+> tokens that bypass 2FA for publishing. The checkbox still works today, but the
+> durable fix is **Trusted Publishing (OIDC)** — GitHub Actions authenticates to
+> npm directly with no stored token to rotate. Plan to migrate `publish.yml`
+> before **Jan 2027**; until then, a bypass-2FA granular token is fine.
 
 ### Where it's stored
 

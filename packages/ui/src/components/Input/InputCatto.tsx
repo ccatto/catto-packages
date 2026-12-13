@@ -3,16 +3,15 @@
 
 import React, { forwardRef, useId, useRef, useState } from "react";
 
-export interface InputCattoProps
-  extends Omit<
-    React.InputHTMLAttributes<HTMLInputElement>,
-    "size" | "onChange"
-  > {
+export interface InputCattoProps extends Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "size" | "onChange"
+> {
   value?: string;
   /** Custom onChange handler (value, event) - for backwards compatibility */
   onChange?: (
     value: string,
-    event: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement>,
   ) => void;
   /** Native onChange handler for React Hook Form register() compatibility */
   onChangeNative?: React.ChangeEventHandler<HTMLInputElement>;
@@ -47,6 +46,17 @@ export interface InputCattoProps
    * `type="password"` inputs. Has no effect for other input types.
    */
   hidePasswordToggle?: boolean;
+
+  /**
+   * Show a clear (✕) button on the right that empties the field in one click.
+   * On by default. Only rendered while the field has text and is not disabled
+   * or read-only. Ignored for `type="password"` (which keeps the eye toggle).
+   */
+  clearable?: boolean;
+  /** Accessible label for the clear button. Defaults to "Clear". */
+  clearAriaLabel?: string;
+  /** Called after the field is cleared (fires in addition to onChange). */
+  onClear?: () => void;
 }
 
 const InputCatto = forwardRef<HTMLInputElement, InputCattoProps>(
@@ -72,10 +82,13 @@ const InputCatto = forwardRef<HTMLInputElement, InputCattoProps>(
       helperText,
       wrapperClassName = "",
       hidePasswordToggle = false,
+      clearable = true,
+      clearAriaLabel = "Clear",
+      onClear,
       id: providedId,
       ...props
     },
-    ref
+    ref,
   ) => {
     const [isFocused, setIsFocused] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
@@ -83,10 +96,36 @@ const InputCatto = forwardRef<HTMLInputElement, InputCattoProps>(
     const generatedId = useId();
     const inputId = providedId || generatedId;
 
+    // Track content ourselves so the clear button can show in uncontrolled
+    // mode (e.g. React Hook Form register()), where `value` isn't passed.
+    const [internalHasValue, setInternalHasValue] = useState(() => {
+      const seed = value ?? props.defaultValue;
+      return Array.isArray(seed)
+        ? seed.length > 0
+        : seed != null && String(seed).length > 0;
+    });
+
     // Show eye toggle only on password fields, unless explicitly opted out.
     const showPasswordToggle = type === "password" && !hidePasswordToggle;
-    const effectiveType =
-      showPasswordToggle && showPassword ? "text" : type;
+    const effectiveType = showPasswordToggle && showPassword ? "text" : type;
+
+    // Clear button. `clearEligible` does NOT depend on the current text, so the
+    // relative wrapper stays mounted as text comes and goes — otherwise the
+    // input node would remount on the first keystroke and lose focus. Only the
+    // button's visibility (`showClear`) tracks content. Password fields keep
+    // their eye toggle instead of a clear button.
+    const currentHasValue =
+      value !== undefined ? value.length > 0 : internalHasValue;
+    const clearEligible =
+      clearable &&
+      !showPasswordToggle &&
+      type !== "password" &&
+      !disabled &&
+      !props.readOnly;
+    const showClear = clearEligible && currentHasValue;
+    // Always reserve right padding while eligible so the layout doesn't shift
+    // when the button appears/disappears.
+    const useRelativeWrapper = showPasswordToggle || clearEligible;
 
     // Size variations
     const sizeClasses = {
@@ -171,8 +210,29 @@ const InputCatto = forwardRef<HTMLInputElement, InputCattoProps>(
 
     // Handle change - call both native and custom handlers
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+      if (value === undefined) {
+        setInternalHasValue(e.target.value.length > 0);
+      }
       onChangeNative?.(e);
       onChange?.(e.target.value, e);
+    };
+
+    // Clear the field. Uses the native value setter + a bubbling "input" event
+    // so React's synthetic onChange fires for both controlled and uncontrolled
+    // usage (including React Hook Form register()). Refocuses after clearing.
+    const handleClear = (): void => {
+      const input = inputRef.current;
+      if (input && !disabled) {
+        const setter = Object.getOwnPropertyDescriptor(
+          window.HTMLInputElement.prototype,
+          "value",
+        )?.set;
+        setter?.call(input, "");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.focus();
+      }
+      setInternalHasValue(false);
+      onClear?.();
     };
 
     // Combine all classes for input. When the password toggle is shown, leave
@@ -184,7 +244,7 @@ const InputCatto = forwardRef<HTMLInputElement, InputCattoProps>(
       ${getVariantClasses()}
       ${disabled ? stateClasses.disabled : stateClasses.default}
       ${focusClasses}
-      ${showPasswordToggle ? "pr-10" : ""}
+      ${useRelativeWrapper ? "pr-10" : ""}
       rounded-md
       ${className}
     `
@@ -228,27 +288,25 @@ const InputCatto = forwardRef<HTMLInputElement, InputCattoProps>(
           error && typeof error === "string"
             ? `${inputId}-error`
             : helperText
-            ? `${inputId}-helper`
-            : undefined
+              ? `${inputId}-helper`
+              : undefined
         }
         {...props}
       />
     );
 
-    const inputElement = showPasswordToggle ? (
+    const inputElement = useRelativeWrapper ? (
       <div className="relative w-full">
         {baseInput}
-        <button
-          type="button"
-          tabIndex={-1}
-          onClick={() => setShowPassword((v) => !v)}
-          disabled={disabled}
-          aria-label={showPassword ? "Hide password" : "Show password"}
-          aria-pressed={showPassword}
-          className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-400 dark:hover:text-slate-200"
-        >
-          {showPassword ? (
-            // eye-off
+        {showClear && (
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={handleClear}
+            disabled={disabled}
+            aria-label={clearAriaLabel}
+            className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-400 dark:hover:text-slate-200"
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -261,33 +319,63 @@ const InputCatto = forwardRef<HTMLInputElement, InputCattoProps>(
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88"
+                d="M6 18 18 6M6 6l12 12"
               />
             </svg>
-          ) : (
-            // eye
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-              className="h-5 w-5"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"
-              />
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
-              />
-            </svg>
-          )}
-        </button>
+          </button>
+        )}
+        {showPasswordToggle && (
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={() => setShowPassword((v) => !v)}
+            disabled={disabled}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-accent disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-400 dark:hover:text-slate-200"
+          >
+            {showPassword ? (
+              // eye-off
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+                stroke="currentColor"
+                className="h-5 w-5"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88"
+                />
+              </svg>
+            ) : (
+              // eye
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+                stroke="currentColor"
+                className="h-5 w-5"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+                />
+              </svg>
+            )}
+          </button>
+        )}
       </div>
     ) : (
       baseInput
@@ -364,7 +452,7 @@ const InputCatto = forwardRef<HTMLInputElement, InputCattoProps>(
         )}
       </div>
     );
-  }
+  },
 );
 
 InputCatto.displayName = "InputCatto";

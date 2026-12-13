@@ -5,6 +5,21 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0] - 2026-12-12
+
+### Added
+
+- **`InputCatto` clearable ✕ button** — a trailing clear button that empties the
+  field in one click and refocuses the input. Controlled by the new
+  `clearable` prop, which defaults to `true`, so any input shows the ✕ while it
+  has text. The button only renders when the field has content and is
+  interactive (hidden when empty, `disabled`, or `readOnly`). Works in both
+  controlled and uncontrolled/React Hook Form (`register()`) usage — clearing
+  dispatches a native `input` event so `onChange`/`onChangeNative` fire with an
+  empty value. Password inputs keep their existing eye (show/hide) toggle
+  instead of a clear button. New props: `clearable`, `clearAriaLabel`
+  (default `"Clear"`), and `onClear`. Opt out per-input with `clearable={false}`.
+
 ## [1.13.0] - 2026-09-04
 
 ### Added
