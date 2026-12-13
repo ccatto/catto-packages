@@ -187,3 +187,39 @@ export const FilledVariant: Story = {
     ),
   ],
 };
+
+/**
+ * The clear (✕) button is on by default. It appears whenever the field has
+ * text and empties the field in one click, then refocuses the input. Opt out
+ * per-input with `clearable={false}`.
+ */
+export const Clearable: Story = {
+  args: {
+    label: "Search",
+    placeholder: "Type something...",
+    defaultValue: "Clear me",
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: "300px" }}>
+        <Story />
+      </div>
+    ),
+  ],
+};
+
+export const ClearableDisabled: Story = {
+  args: {
+    label: "Not clearable",
+    placeholder: "Type something...",
+    defaultValue: "No ✕ button here",
+    clearable: false,
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: "300px" }}>
+        <Story />
+      </div>
+    ),
+  ],
+};

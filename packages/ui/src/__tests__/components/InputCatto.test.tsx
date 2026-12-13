@@ -296,6 +296,88 @@ describe("InputCatto", () => {
     });
   });
 
+  describe("clearable", () => {
+    it("shows the clear button by default when the field has text", () => {
+      render(<InputCatto value="hello" placeholder="Enter text" />);
+
+      expect(screen.getByLabelText("Clear")).toBeInTheDocument();
+    });
+
+    it("hides the clear button when the field is empty", () => {
+      render(<InputCatto value="" placeholder="Enter text" />);
+
+      expect(screen.queryByLabelText("Clear")).not.toBeInTheDocument();
+    });
+
+    it("does not render the clear button when clearable is false", () => {
+      render(
+        <InputCatto value="hello" clearable={false} placeholder="Enter text" />
+      );
+
+      expect(screen.queryByLabelText("Clear")).not.toBeInTheDocument();
+    });
+
+    it("calls onChange with an empty string and onClear when clicked (controlled)", () => {
+      const handleChange = vi.fn();
+      const handleClear = vi.fn();
+      render(
+        <InputCatto
+          value="hello"
+          onChange={handleChange}
+          onClear={handleClear}
+          placeholder="Enter text"
+        />
+      );
+
+      fireEvent.click(screen.getByLabelText("Clear"));
+
+      expect(handleChange).toHaveBeenCalledWith("", expect.any(Object));
+      expect(handleClear).toHaveBeenCalledTimes(1);
+    });
+
+    it("clears the field in uncontrolled mode", () => {
+      render(<InputCatto placeholder="Enter text" />);
+
+      const input = screen.getByRole("textbox") as HTMLInputElement;
+      fireEvent.change(input, { target: { value: "typed" } });
+      expect(screen.getByLabelText("Clear")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByLabelText("Clear"));
+
+      expect(input.value).toBe("");
+      expect(screen.queryByLabelText("Clear")).not.toBeInTheDocument();
+    });
+
+    it("uses a custom aria label when provided", () => {
+      render(
+        <InputCatto value="x" clearAriaLabel="Reset" placeholder="Enter text" />
+      );
+
+      expect(screen.getByLabelText("Reset")).toBeInTheDocument();
+    });
+
+    it("does not show the clear button on password inputs", () => {
+      render(
+        <InputCatto type="password" value="secret" placeholder="Password" />
+      );
+
+      expect(screen.queryByLabelText("Clear")).not.toBeInTheDocument();
+      expect(screen.getByLabelText("Show password")).toBeInTheDocument();
+    });
+
+    it("does not show the clear button when disabled", () => {
+      render(<InputCatto value="hello" disabled placeholder="Enter text" />);
+
+      expect(screen.queryByLabelText("Clear")).not.toBeInTheDocument();
+    });
+
+    it("does not show the clear button when read-only", () => {
+      render(<InputCatto value="hello" readOnly placeholder="Enter text" />);
+
+      expect(screen.queryByLabelText("Clear")).not.toBeInTheDocument();
+    });
+  });
+
   describe("width", () => {
     it("applies full width by default", () => {
       render(<InputCatto placeholder="Full" />);
