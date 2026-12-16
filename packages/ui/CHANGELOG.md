@@ -5,6 +5,22 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.1] - 2026-12-16
+
+### Fixed
+
+- **`MellowModalCatto` now renders through a React portal to `document.body`.**
+  Previously the modal rendered its `position: fixed` overlay inline in the React
+  tree, so any ancestor with a CSS `transform`/`filter`/`perspective` became the
+  containing block for the fixed overlay and positioned the modal relative to
+  that ancestor instead of the viewport (symptom: modals opening off-center or
+  anchored to the top of the page). The overlay is now portaled to
+  `document.body`, SSR-safe via a client mount gate (returns `null` until
+  mounted, guarded by `typeof document`). No public API change; all behavior is
+  preserved (open/close animation, Escape-to-close, outside-click backdrop
+  close, body scroll lock, `autoCloseTime`, focus). Hardens every consumer of
+  the shared modal.
+
 ## [1.14.0] - 2026-12-12
 
 ### Added

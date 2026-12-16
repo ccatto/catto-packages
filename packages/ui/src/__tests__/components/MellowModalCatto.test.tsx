@@ -133,13 +133,13 @@ describe("MellowModalCatto", () => {
   describe("backdrop click", () => {
     it("closes on backdrop click by default", () => {
       const handleClose = vi.fn();
-      const { container } = render(
+      render(
         <MellowModalCatto isOpen onClose={handleClose}>
           Content
         </MellowModalCatto>
       );
 
-      const backdrop = container.querySelector(".fixed.inset-0.z-50");
+      const backdrop = document.body.querySelector(".fixed.inset-0.z-50");
       if (backdrop) {
         fireEvent.click(backdrop);
       }
@@ -149,7 +149,7 @@ describe("MellowModalCatto", () => {
 
     it("does not close on backdrop click when closeOnOutsideClick is false", () => {
       const handleClose = vi.fn();
-      const { container } = render(
+      render(
         <MellowModalCatto
           isOpen
           onClose={handleClose}
@@ -159,7 +159,7 @@ describe("MellowModalCatto", () => {
         </MellowModalCatto>
       );
 
-      const backdrop = container.querySelector(".fixed.inset-0.z-50");
+      const backdrop = document.body.querySelector(".fixed.inset-0.z-50");
       if (backdrop) {
         fireEvent.click(backdrop);
       }
@@ -322,35 +322,35 @@ describe("MellowModalCatto", () => {
 
   describe("position", () => {
     it("applies center position by default", () => {
-      const { container } = render(
+      render(
         <MellowModalCatto isOpen onClose={vi.fn()}>
           Content
         </MellowModalCatto>
       );
 
-      const wrapper = container.querySelector(".fixed.inset-0.z-50");
+      const wrapper = document.body.querySelector(".fixed.inset-0.z-50");
       expect(wrapper?.className).toContain("items-center");
     });
 
     it("applies top position", () => {
-      const { container } = render(
+      render(
         <MellowModalCatto isOpen onClose={vi.fn()} position="top">
           Content
         </MellowModalCatto>
       );
 
-      const wrapper = container.querySelector(".fixed.inset-0.z-50");
+      const wrapper = document.body.querySelector(".fixed.inset-0.z-50");
       expect(wrapper?.className).toContain("items-start");
     });
 
     it("applies bottom position", () => {
-      const { container } = render(
+      render(
         <MellowModalCatto isOpen onClose={vi.fn()} position="bottom">
           Content
         </MellowModalCatto>
       );
 
-      const wrapper = container.querySelector(".fixed.inset-0.z-50");
+      const wrapper = document.body.querySelector(".fixed.inset-0.z-50");
       expect(wrapper?.className).toContain("items-end");
     });
   });

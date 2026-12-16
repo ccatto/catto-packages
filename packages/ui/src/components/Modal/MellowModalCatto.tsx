@@ -2,6 +2,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { LucideIcon, X } from "lucide-react";
 import { DEFAULT_MODAL_LABELS, type ModalLabels } from "../../i18n/defaults";
 import ButtonCatto from "../Button/ButtonCatto";
@@ -281,6 +282,13 @@ const MellowModalCatto: React.FC<MellowModalCattoProps> = ({
   };
   const [shouldRender, setShouldRender] = useState(isOpen);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  // Track client-side mount so the portal only targets document.body on the
+  // client (SSR-safe: document is undefined during server render).
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const currentTheme = THEMES[theme];
   const sizeClass = SIZES[size];
 
@@ -351,7 +359,7 @@ const MellowModalCatto: React.FC<MellowModalCattoProps> = ({
     bottom: "items-end pb-16",
   };
 
-  return (
+  const overlay = (
     <div
       className={`fixed inset-0 z-50 flex justify-center p-4 transition-all duration-300 ${
         positionClasses[position]
@@ -411,6 +419,15 @@ const MellowModalCatto: React.FC<MellowModalCattoProps> = ({
       </div>
     </div>
   );
+
+  // Portal the overlay to document.body so it escapes any ancestor with a
+  // `transform`/`filter`/`perspective`, which would otherwise become the
+  // containing block for our `position: fixed` and mis-position the modal.
+  if (!mounted || typeof document === "undefined") {
+    return null;
+  }
+
+  return createPortal(overlay, document.body);
 };
 
 export default MellowModalCatto;
