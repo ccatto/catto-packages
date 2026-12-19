@@ -410,4 +410,95 @@ describe("DatePickerCatto", () => {
       expect(hiddenInput).toHaveAttribute("aria-invalid", "true");
     });
   });
+
+  describe("Confirm (OK) button", () => {
+    it("has no OK button by default (legacy date-only)", () => {
+      render(<DatePickerCatto />);
+      fireEvent.click(screen.getByRole("combobox"));
+      expect(screen.queryByText("OK")).not.toBeInTheDocument();
+    });
+
+    it("shows an OK button when showConfirmButton is set", () => {
+      render(<DatePickerCatto showConfirmButton />);
+      fireEvent.click(screen.getByRole("combobox"));
+      expect(screen.getByText("OK")).toBeInTheDocument();
+    });
+
+    it("stages the selection and commits only on OK", () => {
+      const handleChange = vi.fn();
+      render(<DatePickerCatto showConfirmButton onChange={handleChange} />);
+      fireEvent.click(screen.getByRole("combobox"));
+
+      // Picking a day stages a draft but does NOT commit or close yet.
+      fireEvent.click(screen.getByText("15"));
+      expect(handleChange).not.toHaveBeenCalled();
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+      // OK commits the staged selection and closes.
+      fireEvent.click(screen.getByText("OK"));
+      expect(handleChange).toHaveBeenCalledTimes(1);
+      expect(handleChange).toHaveBeenCalledWith(expect.any(Date));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("cancels the draft on outside click (does not commit)", () => {
+      const handleChange = vi.fn();
+      render(
+        <div>
+          <DatePickerCatto showConfirmButton onChange={handleChange} />
+          <button>Outside</button>
+        </div>
+      );
+      fireEvent.click(screen.getByRole("combobox"));
+      fireEvent.click(screen.getByText("15"));
+      fireEvent.mouseDown(screen.getByText("Outside"));
+
+      expect(handleChange).not.toHaveBeenCalled();
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("uses a custom OK label", () => {
+      render(<DatePickerCatto showConfirmButton labels={{ okButton: "Done" }} />);
+      fireEvent.click(screen.getByRole("combobox"));
+      expect(screen.getByText("Done")).toBeInTheDocument();
+    });
+  });
+
+  describe("Time select", () => {
+    it("renders hour, minute and AM/PM selects when showTimeSelect", () => {
+      render(<DatePickerCatto showTimeSelect />);
+      fireEvent.click(screen.getByRole("combobox"));
+
+      expect(screen.getByLabelText("Hour")).toBeInTheDocument();
+      expect(screen.getByLabelText("Minute")).toBeInTheDocument();
+      expect(screen.getByLabelText("AM/PM")).toBeInTheDocument();
+    });
+
+    it("enables the OK button by default when time is shown", () => {
+      render(<DatePickerCatto showTimeSelect />);
+      fireEvent.click(screen.getByRole("combobox"));
+      expect(screen.getByText("OK")).toBeInTheDocument();
+    });
+
+    it("hides AM/PM select in 24-hour mode", () => {
+      render(<DatePickerCatto showTimeSelect use24Hour />);
+      fireEvent.click(screen.getByRole("combobox"));
+      expect(screen.queryByLabelText("AM/PM")).not.toBeInTheDocument();
+    });
+
+    it("includes the time in the committed value", () => {
+      const handleChange = vi.fn();
+      render(<DatePickerCatto showTimeSelect onChange={handleChange} />);
+      fireEvent.click(screen.getByRole("combobox"));
+
+      fireEvent.change(screen.getByLabelText("Minute"), {
+        target: { value: "30" },
+      });
+      fireEvent.click(screen.getByText("OK"));
+
+      expect(handleChange).toHaveBeenCalledTimes(1);
+      const committed = handleChange.mock.calls[0][0] as Date;
+      expect(committed.getMinutes()).toBe(30);
+    });
+  });
 });
