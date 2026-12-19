@@ -5,6 +5,25 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.15.0] - 2026-12-19
+
+### Added
+
+- **`DatePickerCatto`: time-of-day selection + an OK/confirm button.** New props
+  make the picker a full date **and** time control that can replace a native
+  `<input type="datetime-local">` with consistent, cross-browser chrome:
+  - `showTimeSelect` (default `false`) — renders hour / minute / AM-PM selects and
+    includes the time in the value and the formatted display.
+  - `showConfirmButton` (defaults to `showTimeSelect`) — adds an **OK** button
+    (bottom-right) that commits the selection and closes. In this mode, picking a
+    day or time *stages a draft*; it is applied only on OK, and outside-click /
+    Escape cancel the draft. A footer **Clear** sits bottom-left.
+  - `use24Hour` (default `false`) — 24-hour time instead of 12-hour AM/PM.
+  - New i18n labels: `okButton`, `timeLabel`, `hourLabel`, `minuteLabel`,
+    `meridiemLabel`.
+  Fully backward-compatible: with no new props the picker stays date-only and
+  keeps its click-to-select-and-close behavior.
+
 ## [1.14.1] - 2026-12-16
 
 ### Fixed

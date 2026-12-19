@@ -249,3 +249,26 @@ export const AllVariantsComparison: Story = {
     </div>
   ),
 };
+
+// Date + time with an OK button (replaces a native datetime-local input).
+export const WithTimeAndConfirm: Story = {
+  render: () => (
+    <DatePickerWrapper
+      label="Start Time"
+      showTimeSelect
+      placeholder="Select date & time"
+    />
+  ),
+};
+
+// OK button on a date-only picker (confirm without time).
+export const WithConfirmButton: Story = {
+  render: () => <DatePickerWrapper label="Date (confirm to apply)" showConfirmButton />,
+};
+
+// 24-hour time (no AM/PM).
+export const TwentyFourHourTime: Story = {
+  render: () => (
+    <DatePickerWrapper label="Start Time (24h)" showTimeSelect use24Hour />
+  ),
+};

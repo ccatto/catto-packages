@@ -41,6 +41,16 @@ export interface DatePickerLabels {
   clearButton?: string;
   /** Aria label for calendar button (default: "Open calendar") */
   calendarButton?: string;
+  /** Label for the confirm/apply button (default: "OK") */
+  okButton?: string;
+  /** Label/aria for the time-of-day section (default: "Time") */
+  timeLabel?: string;
+  /** Aria label for the hour select (default: "Hour") */
+  hourLabel?: string;
+  /** Aria label for the minute select (default: "Minute") */
+  minuteLabel?: string;
+  /** Aria label for the AM/PM select (default: "AM/PM") */
+  meridiemLabel?: string;
 }
 
 /**
@@ -274,6 +284,11 @@ export const DEFAULT_DATE_PICKER_LABELS: Required<DatePickerLabels> = {
   placeholder: "Select a date",
   clearButton: "Clear date",
   calendarButton: "Open calendar",
+  okButton: "OK",
+  timeLabel: "Time",
+  hourLabel: "Hour",
+  minuteLabel: "Minute",
+  meridiemLabel: "AM/PM",
 };
 
 export const DEFAULT_CALENDAR_LABELS: Required<CalendarLabels> = {
