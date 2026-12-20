@@ -12,6 +12,7 @@ import React, {
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "../../utils";
 import ButtonCatto from "../Button/ButtonCatto";
+import { useSyncedTopScrollbar } from "../TopScrollbar/useSyncedTopScrollbar";
 
 export interface MobileScrollIndicatorWrapperCattoProps {
   /** Content to be scrollable */
@@ -38,6 +39,12 @@ export interface MobileScrollIndicatorWrapperCattoProps {
   keyboardControls?: boolean;
   /** Accent color theme (default: 'orange') */
   accentColor?: "orange" | "blue" | "default";
+  /**
+   * Also render a synced horizontal scrollbar at the TOP of the content, so users
+   * don't have to scroll to the bottom to reach the native bottom scrollbar.
+   * Auto-hidden when the content doesn't overflow. Default false.
+   */
+  showTopScrollbar?: boolean;
 }
 
 const MobileScrollIndicatorWrapperCatto = ({
@@ -53,6 +60,7 @@ const MobileScrollIndicatorWrapperCatto = ({
   scrollAmount = 200,
   keyboardControls = true,
   accentColor = "orange",
+  showTopScrollbar = false,
   ...props
 }: MobileScrollIndicatorWrapperCattoProps) => {
   const [showRightIndicator, setShowRightIndicator] = useState<boolean>(false);
@@ -75,6 +83,17 @@ const MobileScrollIndicatorWrapperCatto = ({
   }, [showTutorial, hasSeenTutorial]);
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  // Optional synced TOP scrollbar (mirrors scrollContainerRef).
+  const topBarRef = useRef<HTMLDivElement | null>(null);
+  const topSpacerRef = useRef<HTMLDivElement | null>(null);
+  const { hasOverflow: hasTopOverflow } = useSyncedTopScrollbar({
+    contentRef: scrollContainerRef,
+    barRef: topBarRef,
+    spacerRef: topSpacerRef,
+    enabled: showTopScrollbar,
+  });
+  const showTopBar = showTopScrollbar && hasTopOverflow;
 
   // Dynamic accent color classes
   const getAccentClasses = () => {
@@ -180,6 +199,22 @@ const MobileScrollIndicatorWrapperCatto = ({
 
   return (
     <div className={cn("relative isolate", className)} {...props} role="region">
+      {/* Synced top scrollbar (mirrors the content's horizontal scroll). */}
+      {showTopScrollbar && (
+        <div
+          ref={topBarRef}
+          aria-hidden="true"
+          className={cn(
+            "overflow-x-auto overflow-y-hidden",
+            "scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent dark:scrollbar-thumb-gray-600",
+            showTopBar ? "h-3" : "h-0 pointer-events-none"
+          )}
+          style={{ scrollbarWidth: showTopBar ? "auto" : "none" }}
+        >
+          <div ref={topSpacerRef} className="h-px" />
+        </div>
+      )}
+
       {/* Left gradient and button */}
       {(showGradients || showScrollButtons) && showLeftIndicator && (
         <div

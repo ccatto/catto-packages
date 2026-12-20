@@ -5,6 +5,30 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.0] - 2026-12-20
+
+### Added
+
+- **`TopScrollbarCatto`** — wraps wide content and renders a thin horizontal
+  scrollbar at the **top** whose position mirrors the content's own horizontal
+  scroll (bidirectional), so users don't have to scroll to the bottom of tall
+  content to reach the native bottom scrollbar. On by default; auto-hidden when
+  the content doesn't overflow. Options: `showTopScrollbar`, `stickyTop`
+  (pin while scrolling vertically), `className` / `contentClassName` /
+  `barClassName`. The bar mirrors the element's `scrollLeft`/`scrollWidth`, so it
+  stays correct even when the content is zoomed/`transform`ed. SSR-safe; forces a
+  visible scrollbar (macOS overlay fix). Backed by a reusable
+  `useSyncedTopScrollbar` hook.
+- **`TableCatto`: `showTopScrollbar`** (default **`true`**) — tables now show a
+  synced top scrollbar when they overflow horizontally (auto-hidden otherwise, so
+  non-overflowing tables are unchanged). Wired through
+  `MobileScrollIndicatorWrapperCatto`, which gained a `showTopScrollbar` prop
+  (default `false` for direct consumers).
+- **`MellowModalCatto`: `padding`** (`'default' | 'compact' | 'none'`, default
+  `'default'`) — controls the modal panel padding so a `size="full"` modal can
+  reclaim mobile gutter space (`'compact'` = `p-3 sm:p-6`). Opt-in and fully
+  backward-compatible; the outer overlay padding is unchanged.
+
 ## [1.15.0] - 2026-12-19
 
 ### Added
