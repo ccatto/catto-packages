@@ -49,6 +49,12 @@ export interface TableCattoProps<TData, TValue> {
   showScrollWrapper?: boolean;
   /** Show scroll tutorial for first-time users (default: true) */
   showTutorial?: boolean;
+  /**
+   * Also show a synced horizontal scrollbar at the TOP of the table so users
+   * don't have to scroll to the bottom to reach the native bottom scrollbar.
+   * Auto-hidden when the table doesn't overflow. Default true.
+   */
+  showTopScrollbar?: boolean;
   /** Number of rows per page (default: 10, set to data.length to show all) */
   pageSize?: number;
   /** Make the table header sticky when scrolling (default: false) */
@@ -75,6 +81,7 @@ export function TableCatto<TData, TValue>({
   className,
   showScrollWrapper = true,
   showTutorial = true,
+  showTopScrollbar = true,
   pageSize,
   stickyHeader,
   density = "default",
@@ -182,6 +189,7 @@ export function TableCatto<TData, TValue>({
         accentColor={accentColor}
         className="relative w-full"
         showTutorial={showTutorial}
+        showTopScrollbar={showTopScrollbar}
       >
         {tableBody}
       </MobileScrollIndicatorWrapperCatto>

@@ -187,6 +187,16 @@ export type {
 export { MobileScrollIndicatorWrapperCatto } from "./components/MobileScroll";
 export type { MobileScrollIndicatorWrapperCattoProps } from "./components/MobileScroll";
 
+// Top Scrollbar (synced horizontal scrollbar at the top of wide content)
+export {
+  TopScrollbarCatto,
+  useSyncedTopScrollbar,
+} from "./components/TopScrollbar";
+export type {
+  TopScrollbarCattoProps,
+  UseSyncedTopScrollbarArgs,
+} from "./components/TopScrollbar";
+
 // Tabs
 export { default as TabsCatto } from "./components/Tabs/TabsCatto";
 export type { TabsCattoProps, TabItem } from "./components/Tabs/TabsCatto";

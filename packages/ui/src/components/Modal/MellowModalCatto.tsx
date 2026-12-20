@@ -251,6 +251,13 @@ export interface MellowModalCattoProps {
   labels?: ModalLabels;
   /** Whether modal content should scroll when it exceeds max height (default: false) */
   scrollable?: boolean;
+  /**
+   * Panel padding. `'default'` keeps the current `p-6`; `'compact'` uses
+   * `p-3 sm:p-6` (less padding on mobile, unchanged on desktop) to reclaim
+   * gutter space for wide `size="full"` content; `'none'` removes it so the
+   * consumer manages its own padding. Default `'default'`.
+   */
+  padding?: "default" | "compact" | "none";
 }
 
 const MellowModalCatto: React.FC<MellowModalCattoProps> = ({
@@ -274,12 +281,16 @@ const MellowModalCatto: React.FC<MellowModalCattoProps> = ({
   suspenseFallback,
   labels,
   scrollable = false,
+  padding = "default",
 }) => {
   // Merge provided labels with defaults
   const resolvedLabels = {
     ...DEFAULT_MODAL_LABELS,
     ...labels,
   };
+  // Panel padding (opt-in). Default preserves the historical p-6.
+  const paddingClass =
+    padding === "compact" ? "p-3 sm:p-6" : padding === "none" ? "p-0" : "p-6";
   const [shouldRender, setShouldRender] = useState(isOpen);
   const [isAnimating, setIsAnimating] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -376,7 +387,7 @@ const MellowModalCatto: React.FC<MellowModalCattoProps> = ({
       <div
         className={`relative w-full ${sizeClass} ${currentTheme.background} ${
           currentTheme.border
-        } rounded-lg border p-6 shadow-2xl shadow-gray-700 transition-all duration-300 ${
+        } rounded-lg border ${paddingClass} shadow-2xl shadow-gray-700 transition-all duration-300 ${
           isAnimating
             ? "translate-y-0 scale-100 opacity-100"
             : position === "bottom"

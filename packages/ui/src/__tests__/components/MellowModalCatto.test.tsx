@@ -468,4 +468,37 @@ describe("MellowModalCatto", () => {
       expect(dialog.className).toContain("my-custom-class");
     });
   });
+
+  describe("padding", () => {
+    it("uses p-6 by default", () => {
+      render(
+        <MellowModalCatto isOpen onClose={vi.fn()}>
+          Content
+        </MellowModalCatto>
+      );
+      expect(screen.getByRole("dialog").className).toContain("p-6");
+    });
+
+    it("uses p-3 sm:p-6 when padding is compact", () => {
+      render(
+        <MellowModalCatto isOpen onClose={vi.fn()} padding="compact">
+          Content
+        </MellowModalCatto>
+      );
+      const dialog = screen.getByRole("dialog");
+      expect(dialog.className).toContain("p-3");
+      expect(dialog.className).toContain("sm:p-6");
+    });
+
+    it("uses p-0 when padding is none", () => {
+      render(
+        <MellowModalCatto isOpen onClose={vi.fn()} padding="none">
+          Content
+        </MellowModalCatto>
+      );
+      const dialog = screen.getByRole("dialog");
+      expect(dialog.className).toContain("p-0");
+      expect(dialog.className).not.toContain("p-6");
+    });
+  });
 });
