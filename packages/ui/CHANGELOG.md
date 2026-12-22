@@ -5,6 +5,25 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.1] - 2026-12-22
+
+### Fixed
+
+- **`SelectCatto` dropdown arrow-key navigation.** When the dropdown was open and
+  focus was on an option, `ArrowDown`/`ArrowUp` jumped to a fixed index (first /
+  last) instead of stepping relative to the focused option, so a keyboard user
+  could never reach the 3rd, 4th, … option. `handleOptionKeyDown` now moves to the
+  next/previous option relative to `event.currentTarget`, clamped to the list
+  bounds. It also `stopPropagation()`s the nav keys so the event doesn't also
+  bubble to the combobox's `handleKeyDown` (the listbox is nested inside the
+  combobox), which previously caused a double step / wrap.
+
+### Added
+
+- **`SelectCatto`: `Home` / `End` keys** focus the first / last option while the
+  dropdown is open (a11y). (Typeahead and `role="listbox"`/`option` +
+  `aria-selected` were already in place.)
+
 ## [1.16.0] - 2026-12-20
 
 ### Added

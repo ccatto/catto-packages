@@ -8,6 +8,8 @@ const KEYS = {
   ARROW_DOWN: "ArrowDown",
   ARROW_UP: "ArrowUp",
   ESCAPE: "Escape",
+  HOME: "Home",
+  END: "End",
 } as const;
 
 // Typeahead search state - shared across calls (only one dropdown open at a time)
@@ -151,15 +153,42 @@ export const handleOptionKeyDown = (
     case KEYS.ARROW_DOWN:
       if (isOpen) {
         event.preventDefault();
-        optionRefs.current[0]?.focus();
+        // Stop the event bubbling to the combobox's handleKeyDown, which would
+        // ALSO move focus (the listbox is nested in the combobox) and cause a
+        // double step / wrap. This handler owns per-option nav.
+        event.stopPropagation();
+        // Move to the NEXT option relative to the focused one (clamped),
+        // not a fixed index — otherwise nav gets stuck after one step.
+        const refs = optionRefs.current;
+        const i = refs.indexOf(event.currentTarget as HTMLDivElement);
+        refs[i < 0 ? 0 : Math.min(i + 1, refs.length - 1)]?.focus();
       }
       break;
 
     case KEYS.ARROW_UP:
       if (isOpen) {
         event.preventDefault();
-        const lastIndex = optionRefs.current.length - 1;
-        optionRefs.current[lastIndex]?.focus();
+        event.stopPropagation();
+        // Move to the PREVIOUS option relative to the focused one (clamped).
+        const refs = optionRefs.current;
+        const i = refs.indexOf(event.currentTarget as HTMLDivElement);
+        refs[i <= 0 ? 0 : i - 1]?.focus();
+      }
+      break;
+
+    case KEYS.HOME:
+      if (isOpen) {
+        event.preventDefault();
+        event.stopPropagation();
+        optionRefs.current[0]?.focus();
+      }
+      break;
+
+    case KEYS.END:
+      if (isOpen) {
+        event.preventDefault();
+        event.stopPropagation();
+        optionRefs.current[optionRefs.current.length - 1]?.focus();
       }
       break;
 
