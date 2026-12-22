@@ -563,4 +563,66 @@ describe("SelectCatto", () => {
       );
     });
   });
+
+  describe("option arrow-key navigation", () => {
+    const fourOptions = [
+      { value: "o1", label: "One" },
+      { value: "o2", label: "Two" },
+      { value: "o3", label: "Three" },
+      { value: "o4", label: "Four" },
+    ];
+
+    const openAndGetOptions = () => {
+      render(<SelectCatto options={fourOptions} value="" onChange={vi.fn()} />);
+      fireEvent.click(screen.getByText("Select an option"));
+      return fourOptions.map((o) =>
+        screen.getByRole("option", { name: o.label })
+      );
+    };
+
+    it("steps forward through options with ArrowDown (not stuck on the first)", () => {
+      const options = openAndGetOptions();
+      // Trigger's ArrowDown opens + focuses the first option.
+      fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowDown" });
+      expect(document.activeElement).toBe(options[0]);
+
+      // Each subsequent ArrowDown (on the focused option) steps to the next.
+      fireEvent.keyDown(options[0], { key: "ArrowDown" });
+      expect(document.activeElement).toBe(options[1]);
+
+      fireEvent.keyDown(options[1], { key: "ArrowDown" });
+      expect(document.activeElement).toBe(options[2]);
+
+      fireEvent.keyDown(options[2], { key: "ArrowDown" });
+      expect(document.activeElement).toBe(options[3]);
+    });
+
+    it("clamps ArrowDown at the last option", () => {
+      const options = openAndGetOptions();
+      fireEvent.keyDown(options[3], { key: "ArrowDown" });
+      expect(document.activeElement).toBe(options[3]);
+    });
+
+    it("steps backward with ArrowUp and clamps at the first", () => {
+      const options = openAndGetOptions();
+      fireEvent.keyDown(options[2], { key: "ArrowUp" });
+      expect(document.activeElement).toBe(options[1]);
+
+      fireEvent.keyDown(options[1], { key: "ArrowUp" });
+      expect(document.activeElement).toBe(options[0]);
+
+      // At the top, ArrowUp stays on the first option.
+      fireEvent.keyDown(options[0], { key: "ArrowUp" });
+      expect(document.activeElement).toBe(options[0]);
+    });
+
+    it("Home focuses the first option and End focuses the last", () => {
+      const options = openAndGetOptions();
+      fireEvent.keyDown(options[2], { key: "End" });
+      expect(document.activeElement).toBe(options[3]);
+
+      fireEvent.keyDown(options[3], { key: "Home" });
+      expect(document.activeElement).toBe(options[0]);
+    });
+  });
 });
