@@ -462,15 +462,20 @@ describe("MellowModalCatto", () => {
       expect(dialog.className).toContain("max-h-[85vh]");
     });
 
-    it("always applies overflow-y-auto for graceful scrolling", () => {
+    it("scrolls in an inner wrapper while the panel clips (rounded corners)", () => {
       render(
         <MellowModalCatto isOpen onClose={vi.fn()}>
           Content
         </MellowModalCatto>
       );
 
+      // The panel clips (so the scrollbar stays inside the rounded corners)...
       const dialog = screen.getByRole("dialog");
-      expect(dialog.className).toContain("overflow-y-auto");
+      expect(dialog.className).toContain("overflow-hidden");
+      expect(dialog.className).toContain("rounded-lg");
+      // ...and the inner wrapper owns the scroll.
+      const scrollArea = dialog.querySelector(".overflow-y-auto");
+      expect(scrollArea).toBeInTheDocument();
     });
   });
 
@@ -488,13 +493,17 @@ describe("MellowModalCatto", () => {
   });
 
   describe("padding", () => {
+    // Padding lives on the inner scroll wrapper, not the (rounded) panel.
+    const getScrollArea = () =>
+      screen.getByRole("dialog").querySelector(".overflow-y-auto") as HTMLElement;
+
     it("uses p-6 by default", () => {
       render(
         <MellowModalCatto isOpen onClose={vi.fn()}>
           Content
         </MellowModalCatto>
       );
-      expect(screen.getByRole("dialog").className).toContain("p-6");
+      expect(getScrollArea().className).toContain("p-6");
     });
 
     it("uses p-3 sm:p-6 when padding is compact", () => {
@@ -503,9 +512,9 @@ describe("MellowModalCatto", () => {
           Content
         </MellowModalCatto>
       );
-      const dialog = screen.getByRole("dialog");
-      expect(dialog.className).toContain("p-3");
-      expect(dialog.className).toContain("sm:p-6");
+      const scrollArea = getScrollArea();
+      expect(scrollArea.className).toContain("p-3");
+      expect(scrollArea.className).toContain("sm:p-6");
     });
 
     it("uses p-0 when padding is none", () => {
@@ -514,9 +523,9 @@ describe("MellowModalCatto", () => {
           Content
         </MellowModalCatto>
       );
-      const dialog = screen.getByRole("dialog");
-      expect(dialog.className).toContain("p-0");
-      expect(dialog.className).not.toContain("p-6");
+      const scrollArea = getScrollArea();
+      expect(scrollArea.className).toContain("p-0");
+      expect(scrollArea.className).not.toContain("p-6");
     });
   });
 });
