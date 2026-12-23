@@ -408,9 +408,11 @@ const MellowModalCatto: React.FC<MellowModalCattoProps> = ({
 
       <div
         ref={panelRef}
-        className={`relative w-full ${sizeClass} ${currentTheme.background} ${
+        className={`relative flex w-full flex-col ${sizeClass} ${
+          currentTheme.background
+        } ${
           currentTheme.border
-        } rounded-lg border ${paddingClass} shadow-2xl shadow-gray-700 transition-all duration-300 ${
+        } rounded-lg border shadow-2xl shadow-gray-700 transition-all duration-300 ${
           isAnimating
             ? "translate-y-0 scale-100 opacity-100"
             : position === "bottom"
@@ -420,11 +422,13 @@ const MellowModalCatto: React.FC<MellowModalCattoProps> = ({
             : "translate-y-4"
         } scale-95 opacity-0 ${
           size === "full" ? "max-h-[95vh]" : "max-h-[85vh]"
-        } overflow-y-auto ${theme === "midnightEmber" ? "surface-fixed-dark" : ""} ${className}`}
+        } overflow-hidden ${theme === "midnightEmber" ? "surface-fixed-dark" : ""} ${className}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? "modal-title" : undefined}
       >
+        {/* Close button lives on the panel (not the scroll area) so it never
+            scrolls away, and the rounded corners are owned by this div. */}
         {showCloseButton && (
           <ButtonCatto
             onClick={onClose}
@@ -432,24 +436,29 @@ const MellowModalCatto: React.FC<MellowModalCattoProps> = ({
             size="small"
             width="fit"
             leftIcon={<X className="h-5 w-5" />}
-            className="absolute top-4 right-4 hover:bg-red-100 dark:hover:bg-red-900/30 hover:text-red-600 dark:hover:text-red-400"
+            className="absolute top-4 right-4 z-10 hover:bg-red-100 dark:hover:bg-red-900/30 hover:text-red-600 dark:hover:text-red-400"
             aria-label={resolvedLabels.closeButton}
           />
         )}
 
-        <Suspense
-          fallback={suspenseFallback || <LoadingFallback theme={theme} />}
-        >
-          <MellowModalContentCatto
-            title={title}
-            icon={icon}
-            iconSize={iconSize}
-            theme={theme}
-            footer={footer}
+        {/* Inner wrapper owns the scrolling + padding. Because the panel clips
+            with overflow-hidden + border-radius, the vertical scrollbar stays
+            inside the rounded shape, so all four corners stay rounded. */}
+        <div className={`min-h-0 flex-1 overflow-y-auto ${paddingClass}`}>
+          <Suspense
+            fallback={suspenseFallback || <LoadingFallback theme={theme} />}
           >
-            {children}
-          </MellowModalContentCatto>
-        </Suspense>
+            <MellowModalContentCatto
+              title={title}
+              icon={icon}
+              iconSize={iconSize}
+              theme={theme}
+              footer={footer}
+            >
+              {children}
+            </MellowModalContentCatto>
+          </Suspense>
+        </div>
       </div>
     </div>
   );
