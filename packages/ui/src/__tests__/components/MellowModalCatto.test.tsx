@@ -131,7 +131,10 @@ describe("MellowModalCatto", () => {
   });
 
   describe("backdrop click", () => {
-    it("closes on backdrop click by default", () => {
+    const getOverlay = () =>
+      document.body.querySelector(".fixed.inset-0.z-50") as HTMLElement;
+
+    it("closes when the backdrop is pressed and released (by default)", () => {
       const handleClose = vi.fn();
       render(
         <MellowModalCatto isOpen onClose={handleClose}>
@@ -139,15 +142,14 @@ describe("MellowModalCatto", () => {
         </MellowModalCatto>
       );
 
-      const backdrop = document.body.querySelector(".fixed.inset-0.z-50");
-      if (backdrop) {
-        fireEvent.click(backdrop);
-      }
+      const overlay = getOverlay();
+      fireEvent.mouseDown(overlay);
+      fireEvent.mouseUp(overlay);
 
       expect(handleClose).toHaveBeenCalledTimes(1);
     });
 
-    it("does not close on backdrop click when closeOnOutsideClick is false", () => {
+    it("does not close on backdrop press when closeOnOutsideClick is false", () => {
       const handleClose = vi.fn();
       render(
         <MellowModalCatto
@@ -159,10 +161,25 @@ describe("MellowModalCatto", () => {
         </MellowModalCatto>
       );
 
-      const backdrop = document.body.querySelector(".fixed.inset-0.z-50");
-      if (backdrop) {
-        fireEvent.click(backdrop);
-      }
+      const overlay = getOverlay();
+      fireEvent.mouseDown(overlay);
+      fireEvent.mouseUp(overlay);
+
+      expect(handleClose).not.toHaveBeenCalled();
+    });
+
+    it("does not close when a press starts inside the panel and releases on the backdrop (text selection)", () => {
+      const handleClose = vi.fn();
+      render(
+        <MellowModalCatto isOpen onClose={handleClose}>
+          <span data-testid="content">Content</span>
+        </MellowModalCatto>
+      );
+
+      // Press begins inside the panel (e.g. selecting text)...
+      fireEvent.mouseDown(screen.getByTestId("content"));
+      // ...and the drag releases out on the backdrop.
+      fireEvent.mouseUp(getOverlay());
 
       expect(handleClose).not.toHaveBeenCalled();
     });
@@ -175,7 +192,8 @@ describe("MellowModalCatto", () => {
         </MellowModalCatto>
       );
 
-      fireEvent.click(screen.getByTestId("content"));
+      fireEvent.mouseDown(screen.getByTestId("content"));
+      fireEvent.mouseUp(screen.getByTestId("content"));
 
       expect(handleClose).not.toHaveBeenCalled();
     });
