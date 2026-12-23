@@ -11,6 +11,13 @@
 export const Z_INDEX = {
   /** Standard dropdown menus, select popups, autocomplete */
   dropdown: "z-[1000]",
+  /**
+   * Dropdown panels portaled to document.body. Sits above typical app chrome
+   * (sticky/fixed headers often use z-index in the 1000-1100 range) but below
+   * modals, so a portaled menu floats over page content instead of being
+   * painted under a fixed header.
+   */
+  dropdownPortal: "z-[1500]",
   /** Modals, dialogs, overlays */
   modal: "z-[2000]",
   /** Tooltips (should float above modals) */

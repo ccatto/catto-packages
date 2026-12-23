@@ -2,7 +2,8 @@
 // Headless/presentational language switcher - i18n logic stays in the app
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, ChevronDown } from "lucide-react";
 import { Z_INDEX } from "../../constants/z-index";
 import { cn } from "../../utils";
@@ -127,18 +128,71 @@ const LanguageSwitcherCatto: React.FC<LanguageSwitcherCattoProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const sizes = sizeConfig[size];
+
+  // Client-mount gate so the portal only targets document.body on the client
+  // (SSR-safe: document is undefined during server render).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Fixed-position coordinates for the portaled dropdown panel. The panel is
+  // portaled to document.body so it escapes any ancestor transform/overflow
+  // (e.g. a fixed, transformed app header), which otherwise clips/mis-stacks it.
+  const [coords, setCoords] = useState<{
+    top: number;
+    left?: number;
+    right?: number;
+    width?: number;
+  }>({ top: 0 });
+
+  const updatePosition = useCallback(() => {
+    const el = triggerRef.current;
+    if (!el) {
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    const gap = 4;
+    if (variant === "compact") {
+      // Right-align the menu to the trigger.
+      setCoords({
+        top: rect.bottom + gap,
+        right: Math.max(0, window.innerWidth - rect.right),
+      });
+    } else {
+      // Match the trigger width, left-aligned.
+      setCoords({ top: rect.bottom + gap, left: rect.left, width: rect.width });
+    }
+  }, [variant]);
 
   // Get current language details
   const currentLang = languages.find((l) => l.value === currentLanguage);
 
-  // Close dropdown when clicking outside
+  // Reposition while open (on open, and on scroll/resize). Capture-phase scroll
+  // so scrolling any ancestor keeps the menu anchored to the trigger.
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+    updatePosition();
+    window.addEventListener("scroll", updatePosition, true);
+    window.addEventListener("resize", updatePosition);
+    return () => {
+      window.removeEventListener("scroll", updatePosition, true);
+      window.removeEventListener("resize", updatePosition);
+    };
+  }, [isOpen, updatePosition]);
+
+  // Close dropdown when clicking outside the trigger AND the portaled panel.
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
+      const target = event.target as Node;
+      const insideTrigger = containerRef.current?.contains(target);
+      const insidePanel = panelRef.current?.contains(target);
+      if (!insideTrigger && !insidePanel) {
         setIsOpen(false);
       }
     };
@@ -204,6 +258,7 @@ const LanguageSwitcherCatto: React.FC<LanguageSwitcherCattoProps> = ({
     <div className={cn("relative", className)} ref={containerRef}>
       {/* Trigger Button */}
       <button
+        ref={triggerRef}
         onClick={() => setIsOpen(!isOpen)}
         onKeyDown={handleKeyDown}
         className={cn(
@@ -242,19 +297,31 @@ const LanguageSwitcherCatto: React.FC<LanguageSwitcherCattoProps> = ({
         />
       </button>
 
-      {/* Dropdown Menu */}
-      {isOpen && (
-        <div
-          role="listbox"
-          className={cn(
-            `absolute ${Z_INDEX.dropdown} mt-1 overflow-hidden rounded-lg border shadow-lg`,
-            "border-theme-border bg-theme-surface",
-            variant === "compact"
-              ? "right-0 min-w-max"
-              : "left-0 right-0 w-full"
-          )}
-        >
-          {languages.map((lang) => {
+      {/* Dropdown Menu — portaled to document.body so it escapes any ancestor
+          transform/overflow (e.g. a fixed, transformed app header) that would
+          otherwise clip it or paint page content over it. Positioned `fixed`
+          from the trigger's rect. */}
+      {isOpen &&
+        mounted &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={panelRef}
+            role="listbox"
+            style={{
+              position: "fixed",
+              top: coords.top,
+              ...(coords.right != null
+                ? { right: coords.right }
+                : { left: coords.left, width: coords.width }),
+            }}
+            className={cn(
+              `${Z_INDEX.dropdownPortal} max-h-[70vh] overflow-y-auto rounded-lg border shadow-lg`,
+              "border-theme-border bg-theme-surface",
+              variant === "compact" && "min-w-max"
+            )}
+          >
+            {languages.map((lang) => {
             const isSelected = lang.value === currentLanguage;
             return (
               <button
@@ -292,8 +359,9 @@ const LanguageSwitcherCatto: React.FC<LanguageSwitcherCattoProps> = ({
               </button>
             );
           })}
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };

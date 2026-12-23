@@ -5,6 +5,25 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.17.0] - 2026-12-23
+
+### Fixed
+
+- **`LanguageSwitcherCatto` dropdown now portals to `document.body`.** The open
+  dropdown/compact menu rendered `absolute` and inline, so inside a header with a
+  CSS `transform` / `overflow-hidden` ancestor (e.g. a fixed, transformed app
+  nav) it got clipped and mis-stacked over page content (panel looked see-through,
+  long language lists were cut off). It now renders through a React portal to
+  `document.body` (SSR-safe mounted gate), positioned `fixed` from the trigger's
+  rect and repositioned on scroll/resize, with `max-h-[70vh] overflow-y-auto` so
+  long lists scroll. No public API change; the `buttons` variant is unchanged.
+
+### Added
+
+- **`Z_INDEX.dropdownPortal`** (`z-[1500]`) — a tier for dropdown panels portaled
+  to `document.body`, above typical app chrome (sticky/fixed headers in the
+  1000-1100 range) but below modals. Used by `LanguageSwitcherCatto`.
+
 ## [1.16.1] - 2026-12-22
 
 ### Fixed
