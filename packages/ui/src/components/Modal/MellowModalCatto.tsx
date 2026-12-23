@@ -1,7 +1,7 @@
 // @ccatto/ui - MellowModalCatto Component
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { LucideIcon, X } from "lucide-react";
 import { DEFAULT_MODAL_LABELS, type ModalLabels } from "../../i18n/defaults";
@@ -351,11 +351,32 @@ const MellowModalCatto: React.FC<MellowModalCattoProps> = ({
     }
   }, [autoCloseTime, isOpen, onClose]);
 
-  const handleBackdropClick = useCallback(
+  // Ref to the modal panel so backdrop-close can tell "inside" from "outside"
+  // by containment (more robust than target === currentTarget).
+  const panelRef = useRef<HTMLDivElement>(null);
+  // Tracks whether the current pointer press began outside the panel, so a
+  // text-selection drag that starts inside the modal and releases on the
+  // backdrop does NOT dismiss it.
+  const pressStartedOutsideRef = useRef(false);
+
+  const handleOverlayMouseDown = useCallback((e: React.MouseEvent) => {
+    pressStartedOutsideRef.current = !panelRef.current?.contains(
+      e.target as Node
+    );
+  }, []);
+
+  const handleOverlayMouseUp = useCallback(
     (e: React.MouseEvent) => {
-      if (closeOnOutsideClick && e.target === e.currentTarget) {
+      const endedOutside = !panelRef.current?.contains(e.target as Node);
+      // Close only when the press BOTH started and ended on the backdrop.
+      if (
+        closeOnOutsideClick &&
+        pressStartedOutsideRef.current &&
+        endedOutside
+      ) {
         onClose();
       }
+      pressStartedOutsideRef.current = false;
     },
     [closeOnOutsideClick, onClose]
   );
@@ -375,7 +396,8 @@ const MellowModalCatto: React.FC<MellowModalCattoProps> = ({
       className={`fixed inset-0 z-50 flex justify-center p-4 transition-all duration-300 ${
         positionClasses[position]
       } ${isAnimating ? "opacity-100" : "opacity-0"}`}
-      onClick={handleBackdropClick}
+      onMouseDown={handleOverlayMouseDown}
+      onMouseUp={handleOverlayMouseUp}
     >
       <div
         className={`bg-opacity-60 fixed inset-0 bg-slate-900 transition-opacity duration-300 ${
@@ -385,6 +407,7 @@ const MellowModalCatto: React.FC<MellowModalCattoProps> = ({
       />
 
       <div
+        ref={panelRef}
         className={`relative w-full ${sizeClass} ${currentTheme.background} ${
           currentTheme.border
         } rounded-lg border ${paddingClass} shadow-2xl shadow-gray-700 transition-all duration-300 ${

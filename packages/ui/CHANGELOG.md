@@ -5,6 +5,19 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.17.1] - 2026-12-23
+
+### Fixed
+
+- **`MellowModalCatto` no longer closes when a text-selection drag ends on the
+  backdrop.** The overlay dismissed on a bubbled `click` (`target === currentTarget`),
+  so pressing inside an input, dragging to select, and releasing outside the panel
+  fired a `click` on the overlay (the common ancestor) and closed the modal. The
+  overlay now closes only when the pointer **both pressed and released outside the
+  panel** (tracked via `mousedown`/`mouseup` against a panel ref), so a selection
+  that starts inside the modal never dismisses it. A plain backdrop click and
+  Escape still close; `closeOnOutsideClick` semantics unchanged.
+
 ## [1.17.0] - 2026-12-23
 
 ### Fixed
