@@ -5,6 +5,20 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.1] - 2026-12-24
+
+### Fixed
+
+- **`TooltipCatto` no longer gets clipped by `overflow` ancestors.** The tooltip
+  was absolute-positioned inside the trigger's subtree, so any ancestor with
+  `overflow: hidden/auto` (nav bars, cards, tables) cut it off. It now renders
+  through a React portal to `document.body` with `position: fixed` computed from
+  the trigger's `getBoundingClientRect()`, repositioning on scroll/resize while
+  open (SSR-safe mount gate). Shown on hover/focus after `delay`, hidden on
+  leave/blur/click. Public API is unchanged (`content`, `position`, `variant`,
+  `className`, `tooltipClassName`, `delay`, `maxWidth`, `offset`); variants + arrow
+  preserved. Every tooltip benefits automatically; z-index sits above modals.
+
 ## [1.18.0] - 2026-12-23
 
 ### Added

@@ -10,6 +10,7 @@ import MellowModalCatto from "../../components/Modal/MellowModalCatto";
 import SelectCatto from "../../components/Select/SelectCatto";
 import TabsCatto from "../../components/Tabs/TabsCatto";
 import TooltipCatto from "../../components/Tooltip/TooltipCatto";
+import { fireEvent } from "@testing-library/react";
 import { render, screen } from "../test-utils";
 import { a11yChecks, checkA11y } from "./a11y-test-utils";
 
@@ -374,13 +375,15 @@ describe("Accessibility Tests", () => {
       await checkA11y(container);
     });
 
-    it("tooltip has role tooltip", () => {
-      render(
-        <TooltipCatto content="Tooltip text">
+    it("tooltip has role tooltip once shown", async () => {
+      const { container } = render(
+        <TooltipCatto content="Tooltip text" delay={0}>
           <button>Hover me</button>
         </TooltipCatto>
       );
-      expect(screen.getByRole("tooltip")).toBeInTheDocument();
+      // The tooltip portals in on hover.
+      fireEvent.mouseEnter(container.firstChild as HTMLElement);
+      expect(await screen.findByRole("tooltip")).toBeInTheDocument();
     });
   });
 });
