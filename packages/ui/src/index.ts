@@ -230,6 +230,13 @@ export type {
   BadgeSize,
 } from "./components/Badge/BadgeCatto";
 
+// Role Badge (semantic wrapper over BadgeCatto)
+export { default as RoleBadgeCatto } from "./components/Badge/RoleBadgeCatto";
+export type {
+  RoleBadgeCattoProps,
+  OrgRole,
+} from "./components/Badge/RoleBadgeCatto";
+
 // Avatar
 export { default as AvatarCatto } from "./components/Avatar/AvatarCatto";
 export type {
