@@ -503,4 +503,25 @@ describe("SearchableSelectCatto", () => {
       expect(wrapper).toBeInTheDocument();
     });
   });
+
+  describe("portal", () => {
+    it("renders the open menu outside the trigger subtree (portaled to body, fixed)", () => {
+      const { container } = render(
+        <SearchableSelectCatto
+          options={mockOptions}
+          value=""
+          onChange={vi.fn()}
+        />
+      );
+      fireEvent.click(screen.getByRole("textbox"));
+
+      const option = screen.getByRole("option", { name: "Apple" });
+      // Portaled: the option lives under document.body, not inside the trigger.
+      expect(document.body.contains(option)).toBe(true);
+      expect(container.contains(option)).toBe(false);
+      // The menu panel (the option's positioned ancestor) is fixed-positioned.
+      const menu = option.closest('[style*="position: fixed"]');
+      expect(menu).toBeInTheDocument();
+    });
+  });
 });

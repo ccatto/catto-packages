@@ -5,6 +5,21 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.2] - 2026-12-24
+
+### Fixed
+
+- **`SearchableSelectCatto` menu no longer gets clipped by `overflow` ancestors.**
+  The dropdown menu was `absolute` inside the trigger subtree, so a `CardCatto` /
+  tab shell / scroll container with `overflow: hidden/auto` cut it off (seen as a
+  clipped corner on the doubles "Create a doubles team" selects). The menu now
+  renders through a portal to `document.body` with `position: fixed` computed from
+  the field's `getBoundingClientRect()` (width-matched), repositioning on
+  scroll/resize. The `openUpward` flip is preserved (now `translateY(-100%)` when
+  there isn't room below, using `visualViewport`), and outside-click close works
+  across the portal boundary. Public API unchanged; SSR-safe; z-index sits above
+  modals so in-modal selects render correctly.
+
 ## [1.18.1] - 2026-12-24
 
 ### Fixed

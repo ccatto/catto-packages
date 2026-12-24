@@ -1,7 +1,15 @@
 "use client";
 
-import { forwardRef, useEffect, useRef, useState } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
 import { Check, ChevronDown, Plus } from "lucide-react";
+import { Z_INDEX } from "../../constants/z-index";
 import type { SelectOption } from "../../types";
 import { cn } from "../../utils";
 
@@ -124,8 +132,51 @@ const SearchableSelectCatto = forwardRef<
     const [filteredOptions, setFilteredOptions] =
       useState<SelectOption[]>(options);
     const internalContainerRef = useRef<HTMLDivElement | null>(null);
+    const fieldRef = useRef<HTMLDivElement | null>(null);
+    const menuRef = useRef<HTMLDivElement | null>(null);
     const inputRef = useRef<HTMLInputElement | null>(null);
     const optionRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+    // Portal state: the menu renders into document.body (position: fixed) so it
+    // is never clipped by an ancestor's overflow (CardCatto, tab shells, etc.).
+    const [mounted, setMounted] = useState(false);
+    const [openUpward, setOpenUpward] = useState(false);
+    const [coords, setCoords] = useState<{
+      top: number;
+      left: number;
+      width: number;
+    }>({ top: 0, left: 0, width: 0 });
+
+    // SSR-safe mount gate for the portal.
+    useEffect(() => {
+      setMounted(true);
+    }, []);
+
+    // Position the menu from the field's rect, and decide up vs down using the
+    // visualViewport (shrinks with the mobile keyboard) so the ~240px menu isn't
+    // hidden. When opening upward, translateY(-100%) anchors the menu's bottom to
+    // just above the field.
+    const updatePosition = useCallback(() => {
+      const el = fieldRef.current;
+      if (!el) {
+        return;
+      }
+      const rect = el.getBoundingClientRect();
+      const DROPDOWN_MAX_PX = 240; // ~ max-h-60
+      const GAP = 4;
+      const vv = typeof window !== "undefined" ? window.visualViewport : null;
+      const viewportH =
+        vv?.height ?? (typeof window !== "undefined" ? window.innerHeight : 0);
+      const spaceBelow = viewportH - rect.bottom;
+      const spaceAbove = rect.top;
+      const up = spaceBelow < DROPDOWN_MAX_PX && spaceAbove > spaceBelow;
+      setOpenUpward(up);
+      setCoords({
+        top: up ? rect.top - GAP : rect.bottom + GAP,
+        left: rect.left,
+        width: rect.width,
+      });
+    }, []);
 
     // Combine forwarded ref with internal ref
     const handleContainerRef = (node: HTMLDivElement | null) => {
@@ -203,13 +254,27 @@ const SearchableSelectCatto = forwardRef<
       }
     }, [isOpen]);
 
-    // Handle click outside to close dropdown
+    // Position the portaled menu while open; keep it anchored on scroll/resize.
+    useEffect(() => {
+      if (!isOpen) {
+        return;
+      }
+      updatePosition();
+      window.addEventListener("scroll", updatePosition, true);
+      window.addEventListener("resize", updatePosition);
+      return () => {
+        window.removeEventListener("scroll", updatePosition, true);
+        window.removeEventListener("resize", updatePosition);
+      };
+    }, [isOpen, updatePosition]);
+
+    // Close on click outside the field AND the portaled menu.
     useEffect(() => {
       const handleClickOutside = (event: MouseEvent) => {
-        if (
-          internalContainerRef.current &&
-          !internalContainerRef.current.contains(event.target as Node)
-        ) {
+        const target = event.target as Node;
+        const inField = internalContainerRef.current?.contains(target);
+        const inMenu = menuRef.current?.contains(target);
+        if (!inField && !inMenu) {
           setIsOpen(false);
         }
       };
@@ -322,6 +387,7 @@ const SearchableSelectCatto = forwardRef<
         )}
 
         <div
+          ref={fieldRef}
           className={cn(
             "flex items-center rounded-md transition-all duration-200",
             "focus-within:outline-none focus-within:ring-2",
@@ -367,14 +433,25 @@ const SearchableSelectCatto = forwardRef<
 
         {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
 
-        {isOpen && (
-          <div
-            className={cn(
-              "absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-lg border shadow-lg",
-              "bg-theme-surface border-theme-border"
-            )}
-          >
-            {filteredOptions.length > 0 ? (
+        {isOpen &&
+          mounted &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <div
+              ref={menuRef}
+              style={{
+                position: "fixed",
+                top: coords.top,
+                left: coords.left,
+                width: coords.width,
+                transform: openUpward ? "translateY(-100%)" : undefined,
+              }}
+              className={cn(
+                `${Z_INDEX.dropdownPortal} max-h-60 overflow-auto rounded-lg border shadow-lg`,
+                "bg-theme-surface border-theme-border"
+              )}
+            >
+              {filteredOptions.length > 0 ? (
               filteredOptions.map((option, index) => (
                 <div
                   key={option.value}
@@ -437,8 +514,9 @@ const SearchableSelectCatto = forwardRef<
                   <span>{`${createNewText}: "${searchText}"`}</span>
                 </div>
               )}
-          </div>
-        )}
+            </div>,
+            document.body
+          )}
       </div>
     );
   }
