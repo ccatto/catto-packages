@@ -5,6 +5,19 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.19.0] - 2026-12-24
+
+### Added
+
+- **`ToggleSwitchCatto`** — a labeled on/off switch (visually-hidden checkbox + a
+  CSS `peer` track/knob), `forwardRef` to the input so it drops into React Hook
+  Form via `{...register('field')}`. Standard checkbox props pass through
+  (`checked`, `onChange`, `name`, `disabled`). Sizes `sm`/`md`/`lg`.
+  - Optional **`statusColors`** prop for quick-glance status: **green when on, red
+    when off**. Default `false` keeps the standard themed look (orange on, gray
+    off). Handy for active/inactive style fields:
+    `<ToggleSwitchCatto statusColors {...register('is_active')} label={active ? 'Active' : 'Inactive'} />`.
+
 ## [1.18.3] - 2026-12-24
 
 ### Fixed
