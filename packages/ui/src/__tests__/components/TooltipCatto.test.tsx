@@ -1,9 +1,14 @@
 // @ccatto/ui - TooltipCatto Tests
-// Tests for the CSS-based tooltip (uses group-hover, no JS state)
-import { fireEvent } from "@testing-library/react";
+// Portal-based tooltip: shown on hover/focus (after delay), rendered to
+// document.body with position: fixed so it is never clipped by ancestors.
+import { fireEvent, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import TooltipCatto from "../../components/Tooltip/TooltipCatto";
 import { render, screen } from "../test-utils";
+
+// The role="tooltip" element is the positioned outer div; its first child is the
+// styled panel (variant/padding/maxWidth/arrow).
+const panelOf = (tip: HTMLElement) => tip.firstElementChild as HTMLElement;
 
 describe("TooltipCatto", () => {
   describe("rendering", () => {
@@ -13,349 +18,225 @@ describe("TooltipCatto", () => {
           <button>Hover me</button>
         </TooltipCatto>
       );
-
       expect(
         screen.getByRole("button", { name: "Hover me" })
       ).toBeInTheDocument();
     });
 
-    it("renders tooltip content", () => {
+    it("does not render the tooltip until hovered", () => {
       render(
         <TooltipCatto content="Tooltip text">
-          <button>Hover me</button>
+          <button>Hover</button>
         </TooltipCatto>
       );
-
-      expect(screen.getByRole("tooltip")).toBeInTheDocument();
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
     });
 
-    it("renders ReactNode as content", () => {
-      render(
+    it("shows on hover and hides on mouse leave", async () => {
+      const { container } = render(
+        <TooltipCatto content="Tooltip text" delay={0}>
+          <button>Hover</button>
+        </TooltipCatto>
+      );
+      const wrapper = container.firstChild as HTMLElement;
+
+      fireEvent.mouseEnter(wrapper);
+      expect(await screen.findByRole("tooltip")).toBeInTheDocument();
+
+      fireEvent.mouseLeave(wrapper);
+      await waitFor(() =>
+        expect(screen.queryByRole("tooltip")).not.toBeInTheDocument()
+      );
+    });
+
+    it("shows on focus and hides on blur", async () => {
+      const { container } = render(
+        <TooltipCatto content="Tooltip text" delay={0}>
+          <button>Hover</button>
+        </TooltipCatto>
+      );
+      const wrapper = container.firstChild as HTMLElement;
+
+      fireEvent.focus(wrapper);
+      expect(await screen.findByRole("tooltip")).toBeInTheDocument();
+
+      fireEvent.blur(wrapper);
+      await waitFor(() =>
+        expect(screen.queryByRole("tooltip")).not.toBeInTheDocument()
+      );
+    });
+
+    it("renders ReactNode content", async () => {
+      const { container } = render(
         <TooltipCatto
+          delay={0}
           content={<span data-testid="custom">Custom content</span>}
         >
           <button>Hover</button>
         </TooltipCatto>
       );
-
-      expect(screen.getByTestId("custom")).toBeInTheDocument();
+      fireEvent.mouseEnter(container.firstChild as HTMLElement);
+      expect(await screen.findByTestId("custom")).toBeInTheDocument();
     });
+  });
 
-    it("tooltip starts hidden (opacity-0)", () => {
-      render(
-        <TooltipCatto content="Tooltip">
-          <button>Hover</button>
-        </TooltipCatto>
-      );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.className).toContain("opacity-0");
-    });
-
-    it("has group-hover classes for CSS visibility", () => {
-      render(
-        <TooltipCatto content="Tooltip">
-          <button>Hover</button>
-        </TooltipCatto>
-      );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.className).toContain("group-hover/tooltip:opacity-100");
-      expect(tooltip.className).toContain("group-hover/tooltip:scale-100");
-    });
-
-    it("has group-focus-within classes for keyboard support", () => {
-      render(
-        <TooltipCatto content="Tooltip">
-          <button>Hover</button>
-        </TooltipCatto>
-      );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.className).toContain(
-        "group-focus-within/tooltip:opacity-100"
-      );
-    });
-
-    it("wrapper has group/tooltip class", () => {
+  describe("portal", () => {
+    it("portals the tooltip to document.body (escapes the trigger subtree)", async () => {
       const { container } = render(
-        <TooltipCatto content="Tooltip">
+        <TooltipCatto content="Tooltip" delay={0}>
           <button>Hover</button>
         </TooltipCatto>
       );
+      fireEvent.mouseEnter(container.firstChild as HTMLElement);
+      const tip = await screen.findByRole("tooltip");
 
-      const wrapper = container.firstChild as HTMLElement;
-      expect(wrapper.className).toContain("group/tooltip");
+      expect(document.body.contains(tip)).toBe(true);
+      expect(container.contains(tip)).toBe(false);
+      expect(tip).toHaveStyle({ position: "fixed" });
     });
   });
 
   describe("positions", () => {
-    it("applies top position by default", () => {
-      render(
-        <TooltipCatto content="Tooltip">
+    const cases: Array<[TooltipPos, string]> = [
+      ["top", "translate(-50%, -100%)"],
+      ["bottom", "translate(-50%, 0)"],
+      ["left", "translate(-100%, -50%)"],
+      ["right", "translate(0, -50%)"],
+    ];
+    type TooltipPos = "top" | "bottom" | "left" | "right";
+
+    it.each(cases)("position=%s uses transform %s", async (pos, transform) => {
+      const { container } = render(
+        <TooltipCatto content="Tooltip" delay={0} position={pos}>
           <button>Hover</button>
         </TooltipCatto>
       );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.className).toContain("bottom-full");
-    });
-
-    it("applies bottom position", () => {
-      render(
-        <TooltipCatto content="Tooltip" position="bottom">
-          <button>Hover</button>
-        </TooltipCatto>
-      );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.className).toContain("top-full");
-    });
-
-    it("applies left position", () => {
-      render(
-        <TooltipCatto content="Tooltip" position="left">
-          <button>Hover</button>
-        </TooltipCatto>
-      );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.className).toContain("right-full");
-    });
-
-    it("applies right position", () => {
-      render(
-        <TooltipCatto content="Tooltip" position="right">
-          <button>Hover</button>
-        </TooltipCatto>
-      );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.className).toContain("left-full");
+      fireEvent.mouseEnter(container.firstChild as HTMLElement);
+      const tip = await screen.findByRole("tooltip");
+      expect(tip.style.transform).toBe(transform);
     });
   });
 
   describe("variants", () => {
-    it("applies default variant styles", () => {
-      render(
-        <TooltipCatto content="Tooltip" variant="default">
+    const cases: Array<["default" | "orange" | "navy" | "dark" | "light", string]> =
+      [
+        ["default", "bg-gray-800"],
+        ["orange", "bg-theme-secondary"],
+        ["navy", "bg-theme-primary"],
+        ["dark", "bg-gray-900"],
+        ["light", "bg-gray-50"],
+      ];
+
+    it.each(cases)("variant=%s applies %s", async (variant, cls) => {
+      const { container } = render(
+        <TooltipCatto content="Tooltip" delay={0} variant={variant}>
           <button>Hover</button>
         </TooltipCatto>
       );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.className).toContain("bg-gray-800");
-    });
-
-    it("applies orange variant styles", () => {
-      render(
-        <TooltipCatto content="Tooltip" variant="orange">
-          <button>Hover</button>
-        </TooltipCatto>
-      );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.className).toContain("bg-theme-secondary");
-    });
-
-    it("applies navy variant styles", () => {
-      render(
-        <TooltipCatto content="Tooltip" variant="navy">
-          <button>Hover</button>
-        </TooltipCatto>
-      );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.className).toContain("bg-theme-primary");
-    });
-
-    it("applies dark variant styles", () => {
-      render(
-        <TooltipCatto content="Tooltip" variant="dark">
-          <button>Hover</button>
-        </TooltipCatto>
-      );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.className).toContain("bg-gray-900");
-    });
-
-    it("applies light variant styles", () => {
-      render(
-        <TooltipCatto content="Tooltip" variant="light">
-          <button>Hover</button>
-        </TooltipCatto>
-      );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.className).toContain("bg-gray-50");
+      fireEvent.mouseEnter(container.firstChild as HTMLElement);
+      const tip = await screen.findByRole("tooltip");
+      expect(panelOf(tip).className).toContain(cls);
     });
   });
 
-  describe("delay", () => {
-    it("applies delay as CSS transition-delay", () => {
-      render(
-        <TooltipCatto content="Tooltip" delay={500}>
+  describe("options", () => {
+    it("applies default and custom maxWidth to the panel", async () => {
+      const { container, rerender } = render(
+        <TooltipCatto content="Tooltip" delay={0}>
           <button>Hover</button>
         </TooltipCatto>
       );
+      fireEvent.mouseEnter(container.firstChild as HTMLElement);
+      expect(panelOf(await screen.findByRole("tooltip")).style.maxWidth).toBe(
+        "220px"
+      );
 
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.style.transitionDelay).toBe("500ms");
-    });
-
-    it("applies default delay", () => {
-      render(
-        <TooltipCatto content="Tooltip">
+      rerender(
+        <TooltipCatto content="Tooltip" delay={0} maxWidth="300px">
           <button>Hover</button>
         </TooltipCatto>
       );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.style.transitionDelay).toBe("200ms");
+      fireEvent.mouseEnter(container.firstChild as HTMLElement);
+      await waitFor(() =>
+        expect(panelOf(screen.getByRole("tooltip")).style.maxWidth).toBe("300px")
+      );
     });
-  });
 
-  describe("maxWidth", () => {
-    it("applies default maxWidth", () => {
-      render(
-        <TooltipCatto content="Tooltip">
+    it("applies tooltipClassName to the panel", async () => {
+      const { container } = render(
+        <TooltipCatto content="Tooltip" delay={0} tooltipClassName="my-tooltip">
           <button>Hover</button>
         </TooltipCatto>
       );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.style.maxWidth).toBe("220px");
-    });
-
-    it("applies custom maxWidth", () => {
-      render(
-        <TooltipCatto content="Tooltip" maxWidth="300px">
-          <button>Hover</button>
-        </TooltipCatto>
+      fireEvent.mouseEnter(container.firstChild as HTMLElement);
+      expect(panelOf(await screen.findByRole("tooltip")).className).toContain(
+        "my-tooltip"
       );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.style.maxWidth).toBe("300px");
     });
-  });
 
-  describe("offset", () => {
-    it("applies additional offset to margin", () => {
-      render(
-        <TooltipCatto content="Tooltip" offset={10} position="top">
-          <button>Hover</button>
-        </TooltipCatto>
-      );
-
-      const tooltip = screen.getByRole("tooltip");
-      // Base offset (8) + custom offset (10) = 18px
-      expect(tooltip.style.marginBottom).toBe("18px");
-    });
-  });
-
-  describe("custom classNames", () => {
-    it("applies custom className to wrapper", () => {
+    it("applies custom className to the wrapper", () => {
       const { container } = render(
         <TooltipCatto content="Tooltip" className="my-wrapper">
           <button>Hover</button>
         </TooltipCatto>
       );
-
       expect(container.querySelector(".my-wrapper")).toBeInTheDocument();
     });
 
-    it("applies tooltipClassName to tooltip", () => {
-      render(
-        <TooltipCatto content="Tooltip" tooltipClassName="my-tooltip">
+    it("waits for the delay before showing", async () => {
+      const { container } = render(
+        <TooltipCatto content="Tooltip" delay={300}>
           <button>Hover</button>
         </TooltipCatto>
       );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.className).toContain("my-tooltip");
-    });
-  });
-
-  describe("accessibility", () => {
-    it("tooltip has role tooltip", () => {
-      render(
-        <TooltipCatto content="Tooltip">
-          <button>Hover</button>
-        </TooltipCatto>
-      );
-
-      expect(screen.getByRole("tooltip")).toBeInTheDocument();
-    });
-
-    it("tooltip is pointer-events-none", () => {
-      render(
-        <TooltipCatto content="Tooltip">
-          <button>Hover</button>
-        </TooltipCatto>
-      );
-
-      const tooltip = screen.getByRole("tooltip");
-      expect(tooltip.className).toContain("pointer-events-none");
+      fireEvent.mouseEnter(container.firstChild as HTMLElement);
+      // Not shown immediately (timer hasn't fired).
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+      // Shown after the delay elapses.
+      expect(await screen.findByRole("tooltip")).toBeInTheDocument();
     });
   });
 
   describe("hide on click", () => {
-    it("removes hover classes after click", () => {
+    it("hides when the trigger is clicked", async () => {
       const { container } = render(
-        <TooltipCatto content="Tooltip">
+        <TooltipCatto content="Tooltip" delay={0}>
           <button>Hover</button>
         </TooltipCatto>
       );
-
       const wrapper = container.firstChild as HTMLElement;
-      const tooltip = screen.getByRole("tooltip");
 
-      // Before click: has group-hover classes
-      expect(tooltip.className).toContain("group-hover/tooltip:opacity-100");
-
-      // Click the wrapper
-      fireEvent.click(wrapper);
-
-      // After click: group-hover classes removed
-      expect(tooltip.className).not.toContain(
-        "group-hover/tooltip:opacity-100"
-      );
-    });
-
-    it("restores hover classes on next mouse enter", () => {
-      const { container } = render(
-        <TooltipCatto content="Tooltip">
-          <button>Hover</button>
-        </TooltipCatto>
-      );
-
-      const wrapper = container.firstChild as HTMLElement;
-      const tooltip = screen.getByRole("tooltip");
-
-      // Click to hide
-      fireEvent.click(wrapper);
-      expect(tooltip.className).not.toContain(
-        "group-hover/tooltip:opacity-100"
-      );
-
-      // Mouse enter resets
       fireEvent.mouseEnter(wrapper);
-      expect(tooltip.className).toContain("group-hover/tooltip:opacity-100");
+      expect(await screen.findByRole("tooltip")).toBeInTheDocument();
+
+      fireEvent.click(wrapper);
+      await waitFor(() =>
+        expect(screen.queryByRole("tooltip")).not.toBeInTheDocument()
+      );
     });
   });
 
-  describe("arrow", () => {
-    it("renders arrow element", () => {
+  describe("accessibility & structure", () => {
+    it("has role tooltip and is pointer-events-none", async () => {
       const { container } = render(
-        <TooltipCatto content="Tooltip">
+        <TooltipCatto content="Tooltip" delay={0}>
           <button>Hover</button>
         </TooltipCatto>
       );
+      fireEvent.mouseEnter(container.firstChild as HTMLElement);
+      const tip = await screen.findByRole("tooltip");
+      expect(tip.className).toContain("pointer-events-none");
+    });
 
-      // Arrow has border-4 class
-      const arrow = container.querySelector(".border-4");
-      expect(arrow).toBeInTheDocument();
+    it("renders an arrow element", async () => {
+      const { container } = render(
+        <TooltipCatto content="Tooltip" delay={0}>
+          <button>Hover</button>
+        </TooltipCatto>
+      );
+      fireEvent.mouseEnter(container.firstChild as HTMLElement);
+      const tip = await screen.findByRole("tooltip");
+      expect(tip.querySelector(".border-4")).toBeInTheDocument();
     });
   });
 });
