@@ -5,6 +5,21 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.0] - 2026-12-23
+
+### Added
+
+- **`RoleBadgeCatto`** — a read-only, consistently-colored pill for a person's
+  role, a semantic wrapper over `BadgeCatto`. Maps a role string to a
+  `BadgeCatto` variant + default English label: `platform_admin` → "Super Admin"
+  (primary), `admin` → "Admin" (info), `commissioner` → "Commissioner" (warning),
+  `coach` → "Coach" (success), `captain` → "Captain" (secondary), `user` →
+  "Member" (default). Unknown roles render as a neutral, title-cased badge (never
+  crashes). Props: `role`, `label` (app-provided translation override), `size`,
+  `rounded` (default true), `className`, `data-testid` (defaults to
+  `role-badge-<role>`). No built-in icons in v1 (keeps the component icon-dep
+  free). Exports the `OrgRole` type.
+
 ## [1.17.2] - 2026-12-23
 
 ### Fixed
