@@ -359,20 +359,31 @@ const MellowModalCatto: React.FC<MellowModalCattoProps> = ({
   // backdrop does NOT dismiss it.
   const pressStartedOutsideRef = useRef(false);
 
+  // A click counts as "inside the modal" if it's inside the panel OR inside a
+  // portaled select menu owned by content in the modal. React synthetic events
+  // bubble through the React tree, so a portaled listbox/combobox option (which
+  // lives in document.body, outside the panel's DOM) still reaches these
+  // handlers; `panelRef.contains` alone would mis-read it as a backdrop click
+  // and close the modal. Detect it structurally via its ARIA role instead.
+  const isInsideModalSurface = (target: EventTarget | null): boolean => {
+    if (panelRef.current?.contains(target as Node)) {
+      return true;
+    }
+    const el = target as Element | null;
+    return Boolean(el?.closest?.('[role="listbox"],[role="combobox"]'));
+  };
+
   const handleOverlayMouseDown = useCallback((e: React.MouseEvent) => {
-    pressStartedOutsideRef.current = !panelRef.current?.contains(
-      e.target as Node
-    );
+    pressStartedOutsideRef.current = !isInsideModalSurface(e.target);
   }, []);
 
   const handleOverlayMouseUp = useCallback(
     (e: React.MouseEvent) => {
-      const endedOutside = !panelRef.current?.contains(e.target as Node);
       // Close only when the press BOTH started and ended on the backdrop.
       if (
         closeOnOutsideClick &&
         pressStartedOutsideRef.current &&
-        endedOutside
+        !isInsideModalSurface(e.target)
       ) {
         onClose();
       }

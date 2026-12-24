@@ -360,7 +360,9 @@ const SearchableSelectCatto = forwardRef<
     const getOptionClasses = (isSelected: boolean) =>
       cn(
         inputPaddingClasses[size],
-        "flex items-center justify-between cursor-pointer",
+        // rounded-md so the highlight background never shows a square corner
+        // against the menu's rounded, clipped container.
+        "flex items-center justify-between cursor-pointer rounded-md",
         isSelected
           ? "bg-theme-primary-subtle text-theme-primary"
           : "hover:bg-theme-surface-secondary text-theme-text"
@@ -439,6 +441,7 @@ const SearchableSelectCatto = forwardRef<
           createPortal(
             <div
               ref={menuRef}
+              role="listbox"
               style={{
                 position: "fixed",
                 top: coords.top,
@@ -447,7 +450,10 @@ const SearchableSelectCatto = forwardRef<
                 transform: openUpward ? "translateY(-100%)" : undefined,
               }}
               className={cn(
-                `${Z_INDEX.dropdownPortal} max-h-60 overflow-auto rounded-lg border shadow-lg`,
+                // p-1 insets the option backgrounds off the rounded, clipped edge
+                // so their corners aren't cut. role="listbox" lets a host modal's
+                // outside-click logic treat this portaled menu as "inside".
+                `${Z_INDEX.dropdownPortal} max-h-60 overflow-auto rounded-lg border p-1 shadow-lg`,
                 "bg-theme-surface border-theme-border"
               )}
             >

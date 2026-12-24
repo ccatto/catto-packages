@@ -1,6 +1,7 @@
 // @ccatto/ui - MellowModalCatto Tests
 import { describe, expect, it, vi } from "vitest";
 import MellowModalCatto from "../../components/Modal/MellowModalCatto";
+import SearchableSelectCatto from "../../components/SearchableSelect/SearchableSelectCatto";
 import { fireEvent, render, screen } from "../test-utils";
 
 describe("MellowModalCatto", () => {
@@ -526,6 +527,40 @@ describe("MellowModalCatto", () => {
       const scrollArea = getScrollArea();
       expect(scrollArea.className).toContain("p-0");
       expect(scrollArea.className).not.toContain("p-6");
+    });
+  });
+
+  describe("portaled select inside the modal", () => {
+    it("stays open when a portaled SearchableSelect option is clicked", () => {
+      const handleClose = vi.fn();
+      const handleChange = vi.fn();
+      render(
+        <MellowModalCatto isOpen onClose={handleClose}>
+          <SearchableSelectCatto
+            options={[
+              { value: "a", label: "Apple" },
+              { value: "b", label: "Banana" },
+            ]}
+            value=""
+            onChange={handleChange}
+          />
+        </MellowModalCatto>
+      );
+
+      // Open the select; its menu portals to document.body (role="listbox").
+      fireEvent.click(screen.getByRole("textbox"));
+      const option = screen.getByRole("option", { name: "Apple" });
+
+      // React bubbles the portaled option's mouse events up to the modal
+      // overlay; the modal must recognize the listbox as "inside" and NOT close.
+      fireEvent.mouseDown(option);
+      fireEvent.mouseUp(option);
+      fireEvent.click(option);
+
+      expect(handleChange).toHaveBeenCalledWith("a");
+      expect(handleClose).not.toHaveBeenCalled();
+      // The modal is still open.
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
     });
   });
 });
