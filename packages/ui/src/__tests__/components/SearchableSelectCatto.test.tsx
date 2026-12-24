@@ -523,5 +523,24 @@ describe("SearchableSelectCatto", () => {
       const menu = option.closest('[style*="position: fixed"]');
       expect(menu).toBeInTheDocument();
     });
+
+    it("exposes role=listbox and insets/rounds options so corners aren't clipped", () => {
+      render(
+        <SearchableSelectCatto
+          options={mockOptions}
+          value=""
+          onChange={vi.fn()}
+        />
+      );
+      fireEvent.click(screen.getByRole("textbox"));
+
+      // role="listbox" lets a host modal treat this portaled menu as "inside".
+      const menu = screen.getByRole("listbox");
+      expect(menu.className).toContain("p-1"); // option bg inset off rounded edge
+      // Options are rounded so the highlight never shows a clipped square corner.
+      expect(
+        screen.getByRole("option", { name: "Apple" }).className
+      ).toContain("rounded-md");
+    });
   });
 });

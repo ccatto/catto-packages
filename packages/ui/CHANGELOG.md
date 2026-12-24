@@ -5,6 +5,24 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.3] - 2026-12-24
+
+### Fixed
+
+- **`SearchableSelectCatto` dropdown option corners no longer clipped.** The
+  portaled menu is `rounded-lg overflow-auto`; full-width square option
+  backgrounds butted the rounded, clipped edge. Options are now `rounded-md` and
+  the menu has `p-1` so the highlight insets off the corner. The menu also gained
+  `role="listbox"` (options already had `role="option"`).
+- **`MellowModalCatto` no longer closes when you click a portaled select inside
+  it.** React synthetic events bubble through the React tree, so a portaled
+  `[role="listbox"]`/`[role="combobox"]` option (which lives in `document.body`,
+  outside the panel DOM) reached the overlay's close handler and was mis-read as a
+  backdrop click. The overlay now treats a target inside a portaled
+  listbox/combobox as "inside" (keyboard selection already worked). Pairs with the
+  `role="listbox"` added to `SearchableSelectCatto`; `LanguageSwitcherCatto`'s
+  portaled panel already has it.
+
 ## [1.18.2] - 2026-12-24
 
 ### Fixed
