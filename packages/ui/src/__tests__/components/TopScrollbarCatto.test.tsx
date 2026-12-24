@@ -56,4 +56,24 @@ describe("TopScrollbarCatto", () => {
     );
     expect(container.querySelector(".my-content")).toBeInTheDocument();
   });
+
+  it("does not make the content grabbable by default", () => {
+    const { container } = render(
+      <TopScrollbarCatto contentClassName="my-content">
+        <div>wide content</div>
+      </TopScrollbarCatto>
+    );
+    const content = container.querySelector(".my-content") as HTMLElement;
+    expect(content.style.cursor).toBe("");
+  });
+
+  it("makes the content grabbable when dragToPan is set", () => {
+    const { container } = render(
+      <TopScrollbarCatto dragToPan contentClassName="my-content">
+        <div>wide content</div>
+      </TopScrollbarCatto>
+    );
+    const content = container.querySelector(".my-content") as HTMLElement;
+    expect(content.style.cursor).toBe("grab");
+  });
 });

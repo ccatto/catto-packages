@@ -3,6 +3,7 @@
 
 import { useRef } from "react";
 import { cn } from "../../utils";
+import { useDragScroll } from "../../hooks/useDragScroll";
 import { useSyncedTopScrollbar } from "./useSyncedTopScrollbar";
 
 export interface TopScrollbarCattoProps {
@@ -25,6 +26,11 @@ export interface TopScrollbarCattoProps {
   contentClassName?: string;
   /** Classes for the top scrollbar element. */
   barClassName?: string;
+  /**
+   * Allow click-and-hold dragging to pan the content with the mouse (desktop
+   * only; touch is untouched). Off by default.
+   */
+  dragToPan?: boolean;
 }
 
 /**
@@ -47,6 +53,7 @@ const TopScrollbarCatto: React.FC<TopScrollbarCattoProps> = ({
   className,
   contentClassName,
   barClassName,
+  dragToPan = false,
 }) => {
   const contentRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -58,6 +65,9 @@ const TopScrollbarCatto: React.FC<TopScrollbarCattoProps> = ({
     spacerRef,
     enabled: showTopScrollbar,
   });
+
+  // Optional desktop click-and-hold panning of the content region.
+  useDragScroll(contentRef, { enabled: dragToPan });
 
   // Only reveal the bar when it would actually do something.
   const showBar = showTopScrollbar && hasOverflow;
