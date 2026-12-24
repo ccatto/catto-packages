@@ -545,6 +545,10 @@ export type {
   UseServerPagingCattoReturn,
 } from "./hooks/useServerPagingCatto";
 
+// Drag-to-pan Hook (desktop click-and-hold panning of a scroll container)
+export { useDragScroll } from "./hooks/useDragScroll";
+export type { UseDragScrollOptions } from "./hooks/useDragScroll";
+
 // ============================================
 // Utilities
 // ============================================

@@ -5,6 +5,26 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.20.0] - 2026-12-24
+
+### Added
+
+- **`useDragScroll(ref, options?)`** — a hook that makes a native scroll container
+  pannable by click-and-hold dragging with the mouse (Figma/Miro-style "grab"
+  panning). It drives the element's native `scrollLeft`/`scrollTop`, so it composes
+  with native scrollbars, the synced top-scrollbar, scroll-snap, and
+  `scrollIntoView` instead of replacing them.
+  - **Desktop-only by design:** only engages for mouse/pen pointers, never touch —
+    a mobile swipe/snap experience is left completely untouched.
+  - Won't swallow clicks: a movement threshold (default 5px) lets plain clicks
+    through, and presses that start on interactive children
+    (`button, a, input, [role="button"], [contenteditable], [data-no-drag]`, ...)
+    are ignored. Options: `enabled` (pass `!isMobile`), `axis` (`x`/`y`/`both`),
+    `threshold`, `cursor`. Returns `{ isDragging }`.
+- **`TopScrollbarCatto` gains an optional `dragToPan` prop** that wires
+  `useDragScroll` to its internal scroll region, so wide/zoomed content in a
+  `TopScrollbarCatto` (e.g. a fullscreen bracket) can be dragged to pan on desktop.
+
 ## [1.19.0] - 2026-12-24
 
 ### Added
