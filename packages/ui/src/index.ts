@@ -376,6 +376,13 @@ export type { CarouselCattoProps } from "./components/Carousel";
 export { ButtonTogglePillCatto } from "./components/ButtonTogglePill";
 export type { ButtonTogglePillCattoProps } from "./components/ButtonTogglePill";
 
+// Toggle Switch (on/off switch with optional green/red status coloring)
+export { ToggleSwitchCatto } from "./components/ToggleSwitch";
+export type {
+  ToggleSwitchCattoProps,
+  ToggleSwitchSize,
+} from "./components/ToggleSwitch";
+
 // Theme Toggle (requires next-themes)
 export { default as ThemeToggleCatto } from "./components/ThemeToggle/ThemeToggleCatto";
 export type { ThemeToggleCattoProps } from "./components/ThemeToggle";
