@@ -316,6 +316,12 @@ const SearchableSelectCatto = forwardRef<
             prevOption.focus();
           }
         }
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        optionRefs.current[0]?.focus();
+      } else if (event.key === "End") {
+        event.preventDefault();
+        optionRefs.current[optionRefs.current.length - 1]?.focus();
       } else if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         if (index < filteredOptions.length) {

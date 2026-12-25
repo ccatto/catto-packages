@@ -183,8 +183,10 @@ const SelectCatto = forwardRef<HTMLDivElement, SelectCattoProps>(
     };
 
     const getDropdownItemStyles = (isSelected: boolean) => {
+      // rounded-md so the highlight background never shows a square corner
+      // against the menu's rounded, clipped container (menu has p-1 to inset).
       const baseStyles =
-        "px-4 py-2 cursor-pointer flex items-center justify-between";
+        "px-4 py-2 rounded-md cursor-pointer flex items-center justify-between";
 
       // Dropdown item styles - uses theme tokens for brand colors
       const variantSpecificStyles = {
@@ -329,7 +331,7 @@ const SelectCatto = forwardRef<HTMLDivElement, SelectCattoProps>(
               role="listbox"
               id={listboxId}
               aria-label={label || resolvedPlaceholder}
-              className={`absolute mt-1 max-h-60 overflow-auto rounded-lg border shadow-xl
+              className={`absolute mt-1 max-h-60 overflow-auto rounded-lg border p-1 shadow-xl
               w-full min-w-max
               max-sm:fixed max-sm:left-2 max-sm:right-2 max-sm:w-auto max-sm:bottom-20
               border-theme-border bg-theme-surface`}

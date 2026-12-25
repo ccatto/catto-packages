@@ -135,6 +135,9 @@ const MultiSelectCatto = ({
   const [searchTerm, setSearchTerm] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  // Roving-focus refs for the rendered option buttons (keyboard nav).
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -165,10 +168,14 @@ const MultiSelectCatto = ({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
 
-  // Focus search input when dropdown opens
+  // Focus management when dropdown opens: the search input if searchable,
+  // otherwise the first option so arrow-key navigation can begin immediately.
   useEffect(() => {
-    if (isOpen && searchable && searchInputRef.current) {
+    if (!isOpen) return;
+    if (searchable && searchInputRef.current) {
       searchInputRef.current.focus();
+    } else {
+      optionRefs.current[0]?.focus();
     }
   }, [isOpen, searchable]);
 
@@ -248,6 +255,51 @@ const MultiSelectCatto = ({
     onChange([]);
   }, [onChange]);
 
+  // Move keyboard focus to the option at a (clamped) index.
+  const focusOptionAt = useCallback(
+    (index: number) => {
+      const count = filteredOptions.length;
+      if (count === 0) return;
+      const clamped = Math.max(0, Math.min(index, count - 1));
+      optionRefs.current[clamped]?.focus();
+    },
+    [filteredOptions.length]
+  );
+
+  // Arrow-key roving focus between option buttons. Enter/Space toggle natively
+  // via the button's onClick (multi-select keeps the menu open on toggle).
+  const handleOptionKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+      switch (event.key) {
+        case "ArrowDown":
+          event.preventDefault();
+          event.stopPropagation();
+          focusOptionAt(index + 1);
+          break;
+        case "ArrowUp":
+          event.preventDefault();
+          event.stopPropagation();
+          if (index === 0 && searchable) {
+            searchInputRef.current?.focus();
+          } else {
+            focusOptionAt(index - 1);
+          }
+          break;
+        case "Home":
+          event.preventDefault();
+          event.stopPropagation();
+          focusOptionAt(0);
+          break;
+        case "End":
+          event.preventDefault();
+          event.stopPropagation();
+          focusOptionAt(filteredOptions.length - 1);
+          break;
+      }
+    },
+    [focusOptionAt, searchable, filteredOptions.length]
+  );
+
   // Size classes
   const sizeClasses = {
     sm: "min-h-[36px] text-sm",
@@ -271,7 +323,8 @@ const MultiSelectCatto = ({
   // Default option renderer
   const defaultRenderOption = (
     option: MultiSelectOption,
-    isSelected: boolean
+    isSelected: boolean,
+    index: number
   ) => {
     const isDisabledByMax =
       !isSelected &&
@@ -283,10 +336,14 @@ const MultiSelectCatto = ({
       <button
         key={option.value}
         type="button"
+        ref={(el) => {
+          optionRefs.current[index] = el;
+        }}
         onClick={() => !isOptionDisabled && handleToggle(option.value)}
+        onKeyDown={(e) => handleOptionKeyDown(e, index)}
         disabled={isOptionDisabled}
         className={`
-          w-full flex items-center gap-3 px-3 py-2 text-left transition-colors
+          w-full flex items-center gap-3 px-3 py-2 rounded-md text-left transition-colors
           ${
             isSelected
               ? "bg-theme-secondary-subtle"
@@ -395,7 +452,26 @@ const MultiSelectCatto = ({
       {/* Trigger button */}
       <button
         type="button"
+        ref={triggerRef}
         onClick={() => !disabled && setIsOpen(!isOpen)}
+        onKeyDown={(e) => {
+          if (disabled) return;
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            if (!isOpen) {
+              setIsOpen(true);
+            } else {
+              focusOptionAt(0);
+            }
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            if (!isOpen) {
+              setIsOpen(true);
+            } else {
+              focusOptionAt(filteredOptions.length - 1);
+            }
+          }
+        }}
         disabled={disabled}
         className={`
           ${widthClasses[width]} flex items-center justify-between ${
@@ -502,19 +578,20 @@ const MultiSelectCatto = ({
             </div>
           )}
 
-          {/* Options list */}
-          <div className="flex-1 min-h-0 overflow-y-auto">
+          {/* Options list (p-1 insets options off the menu's rounded, clipped edge) */}
+          <div className="flex-1 min-h-0 overflow-y-auto p-1">
             {filteredOptions.length === 0 ? (
               <div className="px-3 py-4 text-center text-theme-text-muted">
                 {options.length === 0 ? emptyMessage : noResultsMessage}
               </div>
             ) : (
-              filteredOptions.map((option) =>
+              filteredOptions.map((option, index) =>
                 renderOption
                   ? renderOption(option, selectedValues.includes(option.value))
                   : defaultRenderOption(
                       option,
-                      selectedValues.includes(option.value)
+                      selectedValues.includes(option.value),
+                      index
                     )
               )
             )}

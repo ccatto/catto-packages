@@ -625,4 +625,17 @@ describe("SelectCatto", () => {
       expect(document.activeElement).toBe(options[0]);
     });
   });
+
+  describe("corner clipping", () => {
+    it("insets the menu (p-1) and rounds options (rounded-md) so top/bottom corners are not clipped", () => {
+      render(<SelectCatto options={mockOptions} value="" onChange={vi.fn()} />);
+      fireEvent.click(screen.getByText("Select an option"));
+
+      const listbox = screen.getByRole("listbox");
+      expect(listbox).toHaveClass("p-1");
+
+      const firstOption = screen.getByRole("option", { name: "Option 1" });
+      expect(firstOption.className).toContain("rounded-md");
+    });
+  });
 });
