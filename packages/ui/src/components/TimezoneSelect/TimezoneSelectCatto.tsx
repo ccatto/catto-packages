@@ -248,6 +248,14 @@ export default function TimezoneSelectCatto({
           prev > 0 ? prev - 1 : flatList.length - 1
         );
         break;
+      case "Home":
+        e.preventDefault();
+        setHighlightedIndex(0);
+        break;
+      case "End":
+        e.preventDefault();
+        setHighlightedIndex(flatList.length - 1);
+        break;
       case "Enter":
         e.preventDefault();
         if (highlightedIndex >= 0 && flatList[highlightedIndex]) {
@@ -380,11 +388,11 @@ export default function TimezoneSelectCatto({
             />
           </div>
 
-          {/* Options list */}
+          {/* Options list (p-1 insets children off the menu's rounded, clipped edge) */}
           <div
             ref={listRef}
             role="listbox"
-            className="max-h-60 overflow-y-auto scrollbar-none"
+            className="max-h-60 overflow-y-auto scrollbar-none p-1"
           >
             {regions.length === 0 ? (
               <div className="px-3 py-4 text-center text-theme-text-subtle text-sm">
@@ -414,7 +422,7 @@ export default function TimezoneSelectCatto({
                         onClick={() => handleSelect(tz.value)}
                         onMouseEnter={() => setHighlightedIndex(flatIndex)}
                         className={cn(
-                          "w-full flex items-center px-4 py-2 text-left cursor-pointer transition-colors",
+                          "w-full flex items-center px-4 py-2 rounded-md text-left cursor-pointer transition-colors",
                           "text-theme-text",
                           isHighlighted && "bg-theme-surface-secondary",
                           isSelected &&

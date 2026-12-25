@@ -5,6 +5,26 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.21.0] - 2026-12-25
+
+### Fixed
+
+- **Dropdown option corners no longer clipped on the first/last option** across
+  `SelectCatto`, `MultiSelectCatto`, and `TimezoneSelectCatto`. Each menu's options
+  list now has `p-1` and each option is `rounded-md`, so a highlighted top/bottom
+  option's background insets off the menu's rounded, clipped edge instead of showing
+  a square corner. (Same pattern already applied to `SearchableSelectCatto` in 1.18.3.)
+
+### Added
+
+- **`MultiSelectCatto` keyboard navigation.** Arrow-key roving focus between options
+  (ArrowDown/ArrowUp, Home/End), with the trigger opening on ArrowDown/ArrowUp and
+  focusing the first/last option; Enter/Space toggle the focused option (menu stays
+  open for multi-select); Escape closes. Non-searchable menus focus the first option
+  on open. (Custom `renderOption` consumers opt out of roving focus.)
+- **`Home`/`End` support** added to `SearchableSelectCatto` and `TimezoneSelectCatto`
+  option navigation for parity with `SelectCatto` (arrow keys already worked in both).
+
 ## [1.20.0] - 2026-12-24
 
 ### Added
