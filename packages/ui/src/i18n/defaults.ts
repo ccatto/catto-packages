@@ -53,6 +53,23 @@ export interface DatePickerLabels {
   meridiemLabel?: string;
 }
 
+export interface TimePickerLabels {
+  /** Placeholder text when no time is selected (default: "Select a time") */
+  placeholder?: string;
+  /** Aria label for clear button (default: "Clear time") */
+  clearButton?: string;
+  /** Aria label for the open-time-picker button (default: "Open time picker") */
+  clockButton?: string;
+  /** Label for the confirm/apply button (default: "OK") */
+  okButton?: string;
+  /** Aria label for the hour select (default: "Hour") */
+  hourLabel?: string;
+  /** Aria label for the minute select (default: "Minute") */
+  minuteLabel?: string;
+  /** Aria label for the AM/PM select (default: "AM/PM") */
+  meridiemLabel?: string;
+}
+
 /**
  * Default labels for CalendarCatto component
  */
@@ -161,6 +178,7 @@ export interface CattoUILabels {
   select?: SelectLabels;
   phoneInput?: PhoneInputLabels;
   datePicker?: DatePickerLabels;
+  timePicker?: TimePickerLabels;
   calendar?: CalendarLabels;
   table?: TableLabels;
   emptyState?: EmptyStateLabels;
@@ -286,6 +304,16 @@ export const DEFAULT_DATE_PICKER_LABELS: Required<DatePickerLabels> = {
   calendarButton: "Open calendar",
   okButton: "OK",
   timeLabel: "Time",
+  hourLabel: "Hour",
+  minuteLabel: "Minute",
+  meridiemLabel: "AM/PM",
+};
+
+export const DEFAULT_TIME_PICKER_LABELS: Required<TimePickerLabels> = {
+  placeholder: "Select a time",
+  clearButton: "Clear time",
+  clockButton: "Open time picker",
+  okButton: "OK",
   hourLabel: "Hour",
   minuteLabel: "Minute",
   meridiemLabel: "AM/PM",

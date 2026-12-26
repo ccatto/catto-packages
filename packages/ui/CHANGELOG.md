@@ -5,6 +5,31 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.23.0] - 2026-12-26
+
+### Added
+
+- **`TimePickerCatto`** — a dedicated, iOS-safe, time-only picker with a
+  **string-first `'HH:mm'` (24h) value contract** (`value?: string | null`,
+  `onChange: (value: string | null) => void`). Built for consumers migrating off
+  native `<input type="time">` (which crashed the Capacitor iOS WebView on invalid
+  values). Mirrors `DatePickerCatto`'s conventions: `label`, `disabled`, `required`,
+  `size`, `variant`, `width` (same scale), `placeholder`, `id`/`name`/`aria-label`,
+  `error`/`helperText`, dark-mode + brand theming, and an optional `showConfirmButton`
+  (✓) for mobile.
+  - **iOS-safe by construction:** the public API is plain strings and all internals
+    use integer minutes-of-day, so there is no `Date.toISOString()` / Invalid-Date
+    crash surface. An invalid or empty `value` renders empty and never throws.
+  - **Behavior:** type-to-enter (`"14:30"`, `"2:30 PM"`, `"930"`) committed on
+    Enter/blur, plus hour/minute(/AM-PM) wheel selects (native `<select>` = reliable
+    iOS wheel); `use12Hour` display while the emitted value stays 24h `'HH:mm'`;
+    `step` minute granularity (default 5); `minTime`/`maxTime` clamping;
+    outside-click/Escape close; clear button; accessible (combobox/dialog roles,
+    `aria-disabled`, labeled selects).
+  - Exports `TimePickerCatto`, `TimePickerCattoProps`, `TimePickerSize`,
+    `TimePickerVariant`, `TimePickerWidth`, plus `TimePickerLabels` /
+    `DEFAULT_TIME_PICKER_LABELS`.
+
 ## [1.22.1] - 2026-12-26
 
 ### Fixed
