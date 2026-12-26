@@ -5,6 +5,20 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.22.1] - 2026-12-26
+
+### Fixed
+
+- **`MobileScrollIndicatorWrapperCatto` no longer hijacks arrow keys while you're
+  typing.** Its `keyboardControls` (on by default) bound a global `window` keydown
+  listener that called `preventDefault()` on ArrowLeft/ArrowRight with no check for
+  the focused element, so pressing an arrow key inside any text field on a page that
+  mounts the wrapper swallowed the keystroke and scrolled the wrapper instead of
+  moving the caret / collapsing a selection (e.g. double-click a word, press
+  ArrowRight → nothing). The handler now ignores arrow keys when the event target or
+  `document.activeElement` is an `input`/`textarea`/`select`/`contentEditable`.
+  Arrow-to-scroll still works when focus is not in a field.
+
 ## [1.22.0] - 2026-12-26
 
 ### Fixed

@@ -159,6 +159,31 @@ const MobileScrollIndicatorWrapperCatto = ({
         return;
       }
 
+      // Don't hijack arrow keys while the user is typing/editing. The listener is
+      // on `window`, so a left/right arrow pressed inside a text field would
+      // otherwise get preventDefault()'d here and never move the caret / collapse
+      // the selection. Check both the event target and the focused element.
+      const isEditableTarget = (el: EventTarget | Element | null): boolean => {
+        const node = el as HTMLElement | null;
+        if (!node || !node.tagName) {
+          return false;
+        }
+        const tag = node.tagName;
+        return (
+          tag === "INPUT" ||
+          tag === "TEXTAREA" ||
+          tag === "SELECT" ||
+          node.isContentEditable === true
+        );
+      };
+      if (
+        isEditableTarget(e.target) ||
+        (typeof document !== "undefined" &&
+          isEditableTarget(document.activeElement))
+      ) {
+        return;
+      }
+
       if (e.key === "ArrowLeft") {
         scroll("left");
         e.preventDefault();
