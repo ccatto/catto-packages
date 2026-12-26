@@ -5,6 +5,29 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.22.0] - 2026-12-26
+
+### Fixed
+
+- **`DatePickerCatto` / `CalendarCatto` no longer crash on an Invalid Date** (the
+  iOS-app crash). A truthy but invalid `Date` (iOS/WebKit parses many strings to
+  `Invalid Date` where Chrome does not, e.g. `new Date("2026-12-25 12:19")`) made
+  the hidden input's `value.toISOString()` throw `RangeError` **during render**,
+  unmounting the tree. All date operations are now guarded by an `isValidDate`
+  check: an invalid `value` renders the placeholder (DatePicker) / the current
+  month (Calendar), the hidden input serializes to `""`, and the hour/minute/AM-PM
+  selects always get concrete (non-NaN) values. This makes the component safe to
+  use inside the Capacitor iOS WebView.
+
+### Added
+
+- **`DatePickerCatto` confirm button now shows a check (✓) icon** next to its label,
+  so the accept-and-close affordance is obvious in confirm mode (`showConfirmButton`
+  / `showTimeSelect`) — matching the native mobile picker's checkmark and giving
+  desktop an explicit accept control. Reminder: `showTimeSelect` turns a plain date
+  picker into a full date+time picker with OK/Clear; the custom trigger means no
+  native `datetime-local` min-width overflow on mobile.
+
 ## [1.21.0] - 2026-12-25
 
 ### Fixed

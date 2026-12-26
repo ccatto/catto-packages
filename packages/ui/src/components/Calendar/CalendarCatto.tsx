@@ -15,6 +15,11 @@ export type CalendarTheme =
 export type CalendarSize = "small" | "medium" | "large";
 export type CalendarVariant = "outlined" | "filled" | "minimal";
 
+// A truthy Date can still be Invalid (iOS/WebKit parses many strings to Invalid
+// Date where Chrome doesn't). Guard so the month grid never computes NaN.
+const isValidDate = (d: Date | null | undefined): d is Date =>
+  d instanceof Date && !Number.isNaN(d.getTime());
+
 export interface CalendarCattoProps {
   /** Selected date */
   value?: Date;
@@ -99,8 +104,9 @@ const CalendarCatto = forwardRef<HTMLDivElement, CalendarCattoProps>(
     // Merge with defaults
     const mergedLabels = { ...DEFAULT_CALENDAR_LABELS, ...labels };
 
-    const [currentDate, setCurrentDate] = useState(value || new Date());
-    const [selectedDate, setSelectedDate] = useState(value || new Date());
+    const safeValue = isValidDate(value) ? value : new Date();
+    const [currentDate, setCurrentDate] = useState(safeValue);
+    const [selectedDate, setSelectedDate] = useState(safeValue);
     const [mounted, setMounted] = useState(false);
 
     useEffect(() => {

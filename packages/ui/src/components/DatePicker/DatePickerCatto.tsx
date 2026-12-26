@@ -2,7 +2,7 @@
 "use client";
 
 import React, { forwardRef, useEffect, useId, useRef, useState } from "react";
-import { Calendar, X } from "lucide-react";
+import { Calendar, Check, X } from "lucide-react";
 import {
   DEFAULT_DATE_PICKER_LABELS,
   type DatePickerLabels,
@@ -10,6 +10,13 @@ import {
 import { cn } from "../../utils";
 import CalendarCatto, { type CalendarTheme } from "../Calendar/CalendarCatto";
 import ButtonCatto from "../Button/ButtonCatto";
+
+// A truthy Date can still be an "Invalid Date" (e.g. new Date("2026-12-25 12:19")
+// is valid on Chrome but Invalid on iOS/WebKit's stricter parser). Calling
+// .toISOString()/.getHours() on one throws / yields NaN, which crashed the picker
+// inside the iOS app. Guard every date operation with this.
+const isValidDate = (d: Date | null | undefined): d is Date =>
+  d instanceof Date && !Number.isNaN(d.getTime());
 
 export type DatePickerSize = "small" | "medium" | "large";
 export type DatePickerVariant = "outlined" | "filled" | "minimal";
@@ -135,7 +142,9 @@ const DatePickerCatto = forwardRef<HTMLDivElement, DatePickerCattoProps>(
     // default whenever time is shown (you don't want each time tweak to commit).
     const confirmMode = showConfirmButton ?? showTimeSelect;
     // Staged selection used only in confirm mode; committed via the OK button.
-    const [draftDate, setDraftDate] = useState<Date | null>(value ?? null);
+    const [draftDate, setDraftDate] = useState<Date | null>(
+      isValidDate(value) ? value : null
+    );
     const containerRef = useRef<HTMLDivElement>(null);
     const generatedId = useId();
     const inputId = providedId || generatedId;
@@ -144,7 +153,7 @@ const DatePickerCatto = forwardRef<HTMLDivElement, DatePickerCattoProps>(
     // an abandoned (cancelled) draft never leaks into the next open.
     useEffect(() => {
       if (isOpen) {
-        setDraftDate(value ?? null);
+        setDraftDate(isValidDate(value) ? value : null);
       }
       // Intentionally seed only on open; depending on `value` here would wipe
       // in-progress edits whenever the parent re-renders with a new reference.
@@ -161,7 +170,7 @@ const DatePickerCatto = forwardRef<HTMLDivElement, DatePickerCattoProps>(
 
     // Format date (and time, when showTimeSelect) for display
     const formatDate = (date: Date | null | undefined): string => {
-      if (!date) return "";
+      if (!isValidDate(date)) return "";
 
       const defaultFormat: Intl.DateTimeFormatOptions = {
         year: "numeric",
@@ -210,7 +219,9 @@ const DatePickerCatto = forwardRef<HTMLDivElement, DatePickerCattoProps>(
     }, [isOpen]);
 
     // The date currently shown/selected in the popup (draft in confirm mode).
-    const activeDate = confirmMode ? draftDate : value ?? null;
+    // Normalize to null when invalid so nothing downstream sees an Invalid Date.
+    const rawActiveDate = confirmMode ? draftDate : value ?? null;
+    const activeDate = isValidDate(rawActiveDate) ? rawActiveDate : null;
 
     // Reference used to populate the time-of-day controls. Falls back to "now"
     // so the hour/minute selects always render a concrete value.
@@ -425,12 +436,13 @@ const DatePickerCatto = forwardRef<HTMLDivElement, DatePickerCattoProps>(
           aria-label={label || resolvedPlaceholder}
           tabIndex={disabled ? -1 : 0}
         >
-          {/* Hidden input for form submission */}
+          {/* Hidden input for form submission. Guard toISOString: an Invalid
+              Date is truthy but throws RangeError here (the iOS crash). */}
           <input
             type="hidden"
             id={inputId}
             name={name}
-            value={value ? value.toISOString() : ""}
+            value={isValidDate(value) ? value.toISOString() : ""}
             aria-invalid={hasError ? "true" : undefined}
             aria-describedby={
               error && typeof error === "string"
@@ -441,18 +453,18 @@ const DatePickerCatto = forwardRef<HTMLDivElement, DatePickerCattoProps>(
             }
           />
 
-          {/* Display value or placeholder */}
+          {/* Display value or placeholder (invalid dates show the placeholder) */}
           <span
             className={cn(
               "flex-1 truncate select-none",
-              !value && "text-theme-text-muted"
+              !isValidDate(value) && "text-theme-text-muted"
             )}
           >
-            {value ? formatDate(value) : resolvedPlaceholder}
+            {isValidDate(value) ? formatDate(value) : resolvedPlaceholder}
           </span>
 
           {/* Clear button */}
-          {clearable && value && !disabled && (
+          {clearable && isValidDate(value) && !disabled && (
             <button
               type="button"
               onClick={handleClear}
@@ -578,6 +590,7 @@ const DatePickerCatto = forwardRef<HTMLDivElement, DatePickerCattoProps>(
                         size="small"
                         width="fit"
                         onClick={handleConfirm}
+                        leftIcon={<Check className="h-4 w-4" />}
                       >
                         {resolvedLabels.okButton}
                       </ButtonCatto>
