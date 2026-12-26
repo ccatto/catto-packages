@@ -434,6 +434,15 @@ export type {
   DatePickerWidth,
 } from "./components/DatePicker";
 
+// TimePicker (time-only, string-first 'HH:mm' contract; iOS-safe)
+export { TimePickerCatto } from "./components/TimePicker";
+export type {
+  TimePickerCattoProps,
+  TimePickerSize,
+  TimePickerVariant,
+  TimePickerWidth,
+} from "./components/TimePicker";
+
 // Form (requires react-hook-form, zod, @hookform/resolvers)
 export { FormCatto } from "./components/Form";
 export type {
@@ -594,6 +603,7 @@ export {
   DEFAULT_SELECT_LABELS,
   DEFAULT_PHONE_INPUT_LABELS,
   DEFAULT_DATE_PICKER_LABELS,
+  DEFAULT_TIME_PICKER_LABELS,
   DEFAULT_CALENDAR_LABELS,
   DEFAULT_TABLE_LABELS,
   DEFAULT_EMPTY_STATE_LABELS,
@@ -607,6 +617,7 @@ export type {
   SelectLabels,
   PhoneInputLabels,
   DatePickerLabels,
+  TimePickerLabels,
   CalendarLabels,
   TableLabels,
   EmptyStateLabels,
