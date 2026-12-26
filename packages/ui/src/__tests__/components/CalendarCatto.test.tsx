@@ -287,5 +287,19 @@ describe("CalendarCatto", () => {
 
       expect(ref.current).toBeInstanceOf(HTMLDivElement);
     });
+
+    it("falls back to the current month for an Invalid Date value (no NaN grid)", () => {
+      // A universally-invalid Date; must not crash or render an empty NaN grid.
+      const invalid = new Date("definitely-not-a-date");
+      expect(() =>
+        render(<CalendarCatto value={invalid} />)
+      ).not.toThrow();
+      const now = new Date();
+      const monthYear = now.toLocaleDateString(undefined, {
+        month: "long",
+        year: "numeric",
+      });
+      expect(screen.getByText(monthYear)).toBeInTheDocument();
+    });
   });
 });

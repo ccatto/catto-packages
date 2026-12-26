@@ -501,4 +501,40 @@ describe("DatePickerCatto", () => {
       expect(committed.getMinutes()).toBe(30);
     });
   });
+
+  // iOS Safari/WebKit parses many date strings to Invalid Date where Chrome does
+  // not; .toISOString()/.getHours() on one throws/NaNs. These guards prevent the
+  // render-time crash that previously broke the picker inside the iOS app.
+  describe("Invalid Date hardening (iOS-safe)", () => {
+    // A universally-invalid Date (the same class of value iOS/WebKit produces
+    // from strings Chrome accepts, e.g. "2026-12-25 12:19").
+    const INVALID = new Date("definitely-not-a-date");
+
+    it("does not throw and shows the placeholder for an Invalid Date value", () => {
+      expect(() =>
+        render(<DatePickerCatto value={INVALID} placeholder="Pick a time" />)
+      ).not.toThrow();
+      expect(screen.getByText("Pick a time")).toBeInTheDocument();
+    });
+
+    it("renders no hidden-input value (never calls toISOString) for an Invalid Date", () => {
+      const { container } = render(
+        <DatePickerCatto name="when" value={INVALID} />
+      );
+      const hidden = container.querySelector(
+        'input[type="hidden"]'
+      ) as HTMLInputElement;
+      expect(hidden.value).toBe("");
+    });
+
+    it("opens with an Invalid Date value without throwing and renders concrete time selects", () => {
+      render(<DatePickerCatto showTimeSelect value={INVALID} />);
+      expect(() =>
+        fireEvent.click(screen.getByRole("combobox"))
+      ).not.toThrow();
+      // Hour/minute selects render a concrete (non-NaN) value.
+      const minute = screen.getByLabelText("Minute") as HTMLSelectElement;
+      expect(Number.isNaN(Number(minute.value))).toBe(false);
+    });
+  });
 });
