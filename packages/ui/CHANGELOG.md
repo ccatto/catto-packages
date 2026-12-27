@@ -5,6 +5,25 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.24.0] - 2026-12-27
+
+### Fixed
+
+- **`LinkCatto` text-style links no longer get button-like box padding**, which
+  caused large gaps before/after link words when used inline in prose (e.g. the
+  legal-acceptance line "I agree to the **Terms of Service** and **Privacy
+  Policy**"). Previously every variant except `inlineText` received the `size`
+  padding (`px-4 py-2` at `md`), turning inline text links into padded inline-flex
+  boxes. Now the `size` padding applies only to **box/pill variants** (`button`,
+  `outline`, `outline2`, `outlineOrange`, `ghost`, `ghostTextSlate`, `card`,
+  `custom`); the **text variants** (`default`, `subtle`, `underline`, `link`,
+  `simple`, `simpleOrange`, `orange`, `orangeBig`, `inlineText`, `muted`) render
+  inline with no extra horizontal gaps.
+  - Behavior change: if you relied on a text-variant `LinkCatto` having padding
+    (e.g. as a standalone tap target), switch to a box variant (`button`/`ghost`/
+    `outline`) or add `className="px-4 py-2"`. The `size` prop still controls
+    padding for box variants.
+
 ## [1.23.0] - 2026-12-26
 
 ### Added
