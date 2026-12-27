@@ -5,6 +5,27 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.25.0] - 2026-12-27
+
+### Added
+
+- **`TabsCatto` `enclosed` (folder-tab) variant.** The active tab reads as a closed
+  folder tab whose left/top/right borders meet the container baseline with no gap:
+  `-mb-px` drops it onto the tablist's bottom border and a transparent bottom border
+  over `bg-theme-surface` erases the gray baseline beneath the active tab. Inactive
+  tabs sit on the baseline. Opt-in via `variant="enclosed"`.
+- **`CardCatto` `mobileFlush` prop.** One prop for "near edge-to-edge on phones,
+  comfortable padding at `sm:`+", replacing the old stack of `withOuterPadding={false}`
+  + `bodyPadding="none"` + a manual responsive `bodyClassName`. When `true` it drops
+  the outer gutter and gives the header/body/footer responsive padding
+  (`px-1 py-3 sm:px-4`). Backward compatible; default (`false`) is unchanged.
+
+### Changed
+
+- **`TabsCatto` focus ring uses `focus-visible:` instead of `focus:`** across all
+  variants, so a mouse click no longer leaves a stray ring box; keyboard focus still
+  shows the ring.
+
 ## [1.24.0] - 2026-12-27
 
 ### Fixed

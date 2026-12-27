@@ -125,6 +125,14 @@ export interface CardCattoProps extends CardVariants {
   bodyPadding?: keyof typeof paddingVariants;
   /** Adds responsive outer padding wrapper (px-1 md:px-10). Default: true */
   withOuterPadding?: boolean;
+  /**
+   * Near edge-to-edge on phones, comfortable padding at `sm:`+. One prop instead
+   * of stacking `withOuterPadding={false}` + `bodyPadding="none"` + a manual
+   * responsive `bodyClassName`. When true, drops the outer gutter and gives the
+   * header/body/footer responsive padding (`px-1 py-3 sm:px-4`), overriding
+   * `headerPadding`/`bodyPadding`/`withOuterPadding`. Default: false (unchanged).
+   */
+  mobileFlush?: boolean;
 }
 
 const CardCatto = React.memo(
@@ -161,6 +169,7 @@ const CardCatto = React.memo(
     headerPadding = "md",
     bodyPadding = "md",
     withOuterPadding = true,
+    mobileFlush = false,
   }: CardCattoProps) => {
     // Initialize collapsed state from localStorage if storageKey provided
     const [isCollapsed, setIsCollapsed] = useState(() => {
@@ -230,6 +239,16 @@ const CardCatto = React.memo(
 
     const baseClasses = cardVariants({ variant, size, padding, elevation });
 
+    // mobileFlush: near edge-to-edge on phones, comfortable padding at sm:+.
+    // Overrides the per-section paddings and the outer gutter in one prop.
+    const flushSectionPadding = "px-1 py-3 sm:px-4";
+    const headerPad = mobileFlush
+      ? flushSectionPadding
+      : paddingVariants[headerPadding];
+    const bodyPad = mobileFlush
+      ? flushSectionPadding
+      : paddingVariants[bodyPadding];
+
     const defaultLoadingState = (
       <div className="animate-pulse space-y-4">
         <div className="h-4 w-3/4 rounded-sm bg-theme-surface-secondary"></div>
@@ -243,7 +262,7 @@ const CardCatto = React.memo(
     return (
       <div
         className={
-          withOuterPadding
+          withOuterPadding && !mobileFlush
             ? "w-full max-w-full px-1 md:px-10 overflow-hidden"
             : "w-full max-w-full overflow-hidden"
         }
@@ -284,7 +303,7 @@ const CardCatto = React.memo(
 
           {headerComponent ? (
             <div
-              className={`${paddingVariants[headerPadding]} ${headerClassName}`}
+              className={`${headerPad} ${headerClassName}`}
               role="heading"
               aria-level={2}
             >
@@ -298,7 +317,7 @@ const CardCatto = React.memo(
                 aria-expanded={collapsible ? !isCollapsed : undefined}
                 tabIndex={collapsible ? 0 : undefined}
                 onKeyDown={handleKeyDown}
-                className={`${paddingVariants[headerPadding]} ${
+                className={`${headerPad} ${
                   showBorder ? "border-b border-theme-border" : ""
                 } flex items-center justify-between ${headerClassName} ${
                   collapsible
@@ -351,7 +370,7 @@ const CardCatto = React.memo(
             }`}
           >
             <div
-              className={`${paddingVariants[bodyPadding]} ${bodyClassName}`}
+              className={`${bodyPad} ${bodyClassName}`}
               role="region"
               aria-label="Card content"
             >
@@ -366,7 +385,7 @@ const CardCatto = React.memo(
 
             {bodyComponent && (
               <div
-                className={`${paddingVariants[bodyPadding]} ${headerClassName}`}
+                className={`${bodyPad} ${headerClassName}`}
                 role="complementary"
               >
                 {bodyComponent}
@@ -375,7 +394,7 @@ const CardCatto = React.memo(
 
             {footer && (
               <div
-                className={`${paddingVariants[bodyPadding]} ${
+                className={`${bodyPad} ${
                   showBorder ? "border-t border-theme-border" : ""
                 }`}
                 role="contentinfo"

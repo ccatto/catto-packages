@@ -13,7 +13,7 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["default", "pill", "underline"],
+      options: ["default", "underline", "pills", "bordered", "enclosed"],
     },
     size: {
       control: "select",
@@ -78,6 +78,14 @@ export const UnderlineVariant: Story = {
     tabs: basicTabs,
     defaultTab: "home",
     variant: "underline",
+  },
+};
+
+export const EnclosedVariant: Story = {
+  args: {
+    tabs: basicTabs,
+    defaultTab: "home",
+    variant: "enclosed",
   },
 };
 
