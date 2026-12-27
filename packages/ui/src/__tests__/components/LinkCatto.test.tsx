@@ -221,9 +221,11 @@ describe("LinkCatto", () => {
   });
 
   describe("sizes", () => {
+    // Size padding applies to box/pill variants (here: "ghost", which carries no
+    // padding of its own). Text variants intentionally stay unpadded (see below).
     it("applies small size styles", () => {
       render(
-        <LinkCatto href="/test" size="sm">
+        <LinkCatto href="/test" variant="ghost" size="sm">
           Small
         </LinkCatto>
       );
@@ -234,7 +236,11 @@ describe("LinkCatto", () => {
     });
 
     it("applies medium size styles by default", () => {
-      render(<LinkCatto href="/test">Medium</LinkCatto>);
+      render(
+        <LinkCatto href="/test" variant="ghost">
+          Medium
+        </LinkCatto>
+      );
 
       const link = screen.getByRole("link");
       expect(link.className).toContain("px-4");
@@ -243,7 +249,7 @@ describe("LinkCatto", () => {
 
     it("applies large size styles", () => {
       render(
-        <LinkCatto href="/test" size="lg">
+        <LinkCatto href="/test" variant="ghost" size="lg">
           Large
         </LinkCatto>
       );
@@ -255,13 +261,46 @@ describe("LinkCatto", () => {
 
     it("applies icon size styles", () => {
       render(
-        <LinkCatto href="/test" size="icon">
+        <LinkCatto href="/test" variant="ghost" size="icon">
           <span>Icon</span>
         </LinkCatto>
       );
 
       const link = screen.getByRole("link");
       expect(link.className).toContain("p-2");
+    });
+  });
+
+  describe("inline text links have no box padding", () => {
+    // Regression: text-style variants used inline in prose must not carry the
+    // button-like px-4 py-2 padding (which caused large gaps around link words).
+    it("does not pad the default (text) variant", () => {
+      render(<LinkCatto href="/test">Terms of Service</LinkCatto>);
+      const link = screen.getByRole("link");
+      expect(link.className).not.toContain("px-4");
+      expect(link.className).not.toContain("py-2");
+    });
+
+    it.each(["default", "link", "underline", "subtle", "muted", "inlineText"] as const)(
+      "does not pad the %s text variant",
+      (variant) => {
+        render(
+          <LinkCatto href="/test" variant={variant}>
+            Privacy Policy
+          </LinkCatto>
+        );
+        const link = screen.getByRole("link");
+        expect(link.className).not.toContain("px-4");
+      }
+    );
+
+    it("still pads box variants (e.g. outline)", () => {
+      render(
+        <LinkCatto href="/test" variant="outline">
+          Boxed
+        </LinkCatto>
+      );
+      expect(screen.getByRole("link").className).toContain("px-4");
     });
   });
 

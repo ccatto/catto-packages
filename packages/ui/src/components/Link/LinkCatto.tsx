@@ -30,6 +30,23 @@ type LinkVariantType =
 
 type LinkSizeType = "sm" | "md" | "lg" | "icon";
 
+// Text-style link variants render inline inside prose (e.g. "I agree to the
+// <Terms of Service> and ..."), so they must NOT carry the button-like box
+// padding (px-4 py-2) that would add large gaps before/after the words. Only
+// box/pill variants receive the `size` padding.
+const UNPADDED_VARIANTS: ReadonlySet<LinkVariantType> = new Set([
+  "default",
+  "subtle",
+  "underline",
+  "link",
+  "simple",
+  "simpleOrange",
+  "orange",
+  "orangeBig",
+  "inlineText",
+  "muted",
+]);
+
 export interface LinkCattoProps extends Omit<LinkProps, "href"> {
   href: string;
   className?: string;
@@ -221,7 +238,8 @@ const LinkCatto = forwardRef<HTMLAnchorElement, LinkCattoProps>(
     const linkClasses = cn(
       baseStyles,
       variants[variant],
-      variant !== "inlineText" && sizeVariants[size],
+      // Box/pill variants get the size padding; text links stay inline (no gaps).
+      !UNPADDED_VARIANTS.has(variant) && sizeVariants[size],
       getTypographyClasses(),
       width,
       customSize,
