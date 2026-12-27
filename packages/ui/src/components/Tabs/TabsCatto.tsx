@@ -22,7 +22,7 @@ export interface TabsCattoProps {
   /** Controlled active tab ID - if provided, component is controlled and parent manages state */
   activeTab?: string;
   /** Visual style variant */
-  variant?: "default" | "underline" | "pills" | "bordered";
+  variant?: "default" | "underline" | "pills" | "bordered" | "enclosed";
   /** Font size */
   size?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl";
   /** Whether tabs should stretch to fill container width */
@@ -53,7 +53,7 @@ export interface TabsCattoProps {
  * TabsCatto - A flexible tabs component for navigation between content sections
  *
  * Features:
- * - Multiple visual variants (default, underline, pills, bordered)
+ * - Multiple visual variants (default, underline, pills, bordered, enclosed)
  * - Configurable font sizes (sm, md, lg, xl, 2xl, 3xl) for accessibility
  * - Full dark/light mode support
  * - Optional icons
@@ -209,7 +209,9 @@ const TabsCatto: React.FC<TabsCattoProps> = ({
 
   // Get styles for each variant
   const getTabStyles = (isActive: boolean, isDisabled: boolean) => {
-    const base = `${sizeClasses[size]} font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-theme-secondary focus:ring-offset-2 dark:focus:ring-offset-gray-900 whitespace-nowrap`;
+    // focus-visible (not focus) so a mouse click doesn't leave a stray ring box;
+    // keyboard focus still shows the ring.
+    const base = `${sizeClasses[size]} font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-theme-secondary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 whitespace-nowrap`;
 
     if (isDisabled) {
       return `${base} cursor-not-allowed opacity-50 text-gray-400 dark:text-gray-600`;
@@ -237,6 +239,17 @@ const TabsCatto: React.FC<TabsCattoProps> = ({
             : "border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-400 dark:hover:border-gray-600 dark:hover:bg-gray-800"
         }`;
 
+      case "enclosed":
+        // Folder tab: the active tab is a closed folder whose left/top/right
+        // borders meet the container baseline with no gap. `-mb-px` drops it onto
+        // the container's bottom border and `border-b-transparent` + `bg-theme-surface`
+        // let the surface show through, erasing the gray baseline beneath it.
+        return `${base} -mb-px rounded-t-lg border ${
+          isActive
+            ? "border-gray-200 dark:border-gray-700 border-b-transparent bg-theme-surface text-theme-secondary"
+            : "border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50 dark:text-gray-400 dark:hover:text-gray-300 dark:hover:bg-gray-800"
+        }`;
+
       default: // 'default'
         return `${base} rounded-t-lg border-b-2 ${
           isActive
@@ -257,6 +270,8 @@ const TabsCatto: React.FC<TabsCattoProps> = ({
   const containerBorderClass =
     variant === "underline"
       ? "border-b border-gray-200 dark:border-gray-700"
+      : variant === "enclosed"
+      ? "border-b border-gray-200 dark:border-gray-700 gap-1"
       : variant === "pills"
       ? "gap-2 px-2"
       : variant === "bordered"

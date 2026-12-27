@@ -482,4 +482,28 @@ describe("CardCatto", () => {
       expect(card.className).toContain("bg-theme-surface");
     });
   });
+
+  describe("mobileFlush", () => {
+    it("gives the body responsive edge-to-edge padding and drops the outer gutter", () => {
+      const { container } = render(
+        <CardCatto mobileFlush>Flush content</CardCatto>
+      );
+      // Outer wrapper loses the desktop gutter.
+      const outer = container.firstChild as HTMLElement;
+      expect(outer.className).not.toContain("md:px-10");
+      // Body gets near edge-to-edge on phones, comfortable at sm:+.
+      const body = screen.getByRole("region", { name: "Card content" });
+      expect(body.className).toContain("px-1");
+      expect(body.className).toContain("sm:px-4");
+    });
+
+    it("leaves the default (non-flush) padding unchanged", () => {
+      const { container } = render(<CardCatto>Normal</CardCatto>);
+      const outer = container.firstChild as HTMLElement;
+      expect(outer.className).toContain("md:px-10");
+      const body = screen.getByRole("region", { name: "Card content" });
+      expect(body.className).toContain("p-4"); // bodyPadding "md" default
+      expect(body.className).not.toContain("sm:px-4");
+    });
+  });
 });

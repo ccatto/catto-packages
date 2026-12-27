@@ -155,3 +155,13 @@ export const NoPadding: Story = {
     ),
   },
 };
+
+export const MobileFlush: Story = {
+  args: {
+    title: "Mobile flush",
+    mobileFlush: true,
+    width: "full",
+    children:
+      "Near edge-to-edge on phones (px-1), comfortable padding at sm:+ (sm:px-4) - in one prop. Resize to a narrow viewport to see the tight gutters.",
+  },
+};

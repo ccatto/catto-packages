@@ -229,6 +229,28 @@ describe("TabsCatto", () => {
       expect(activeTab.className).toContain("border-2");
       expect(activeTab.className).toContain("rounded-lg");
     });
+
+    it("applies enclosed (folder) variant styles", () => {
+      render(<TabsCatto tabs={mockTabs} variant="enclosed" />);
+
+      const activeTab = screen.getByRole("tab", { name: "Tab 1" });
+      // Active folder tab: rounded top, drops onto the baseline, surface bg with a
+      // transparent bottom border that erases the gray line beneath it.
+      expect(activeTab.className).toContain("rounded-t-lg");
+      expect(activeTab.className).toContain("-mb-px");
+      expect(activeTab.className).toContain("border-b-transparent");
+      expect(activeTab.className).toContain("bg-theme-surface");
+
+      const inactiveTab = screen.getByRole("tab", { name: "Tab 2" });
+      expect(inactiveTab.className).toContain("border-transparent");
+    });
+
+    it("uses focus-visible (not focus) for the ring across variants", () => {
+      render(<TabsCatto tabs={mockTabs} variant="default" />);
+      const tab = screen.getByRole("tab", { name: "Tab 1" });
+      expect(tab.className).toContain("focus-visible:ring-2");
+      expect(tab.className).not.toContain("focus:ring-2");
+    });
   });
 
   describe("sizes", () => {
