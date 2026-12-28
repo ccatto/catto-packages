@@ -1,8 +1,9 @@
-// @ccatto/ui - ProgressStepperCatto and DetailedStepperCatto Tests
-import { describe, expect, it } from "vitest";
+// @ccatto/ui - StepperCatto / ProgressStepperCatto / DetailedStepperCatto Tests
+import { describe, expect, it, vi } from "vitest";
 import DetailedStepperCatto from "../../components/Stepper/DetailedStepperCatto";
 import ProgressStepperCatto from "../../components/Stepper/ProgressStepperCatto";
-import { render, screen } from "../test-utils";
+import StepperCatto from "../../components/Stepper/StepperCatto";
+import { fireEvent, render, screen } from "../test-utils";
 
 describe("ProgressStepperCatto", () => {
   describe("rendering", () => {
@@ -262,5 +263,103 @@ describe("DetailedStepperCatto", () => {
       expect(stepper?.className).toContain("space-y-4");
       expect(stepper?.className).toContain("sm:space-y-0");
     });
+  });
+});
+
+// Flagship StepperCatto (labels, status colors, connectors, horizontal/vertical).
+describe("StepperCatto", () => {
+  const STEPS = [
+    { label: "Created" },
+    { label: "Divisions" },
+    { label: "Adding teams" },
+    { label: "Seeding" },
+  ];
+
+  it("renders all step labels", () => {
+    render(<StepperCatto steps={STEPS} currentStep={2} />);
+    STEPS.forEach((s) => expect(screen.getByText(s.label)).toBeInTheDocument());
+  });
+
+  it("derives status from currentStep (complete=check, current/upcoming=number)", () => {
+    const { container } = render(<StepperCatto steps={STEPS} currentStep={2} />);
+    const items = container.querySelectorAll("li");
+    expect(items[0].querySelector("svg")).toBeInTheDocument(); // complete -> check
+    expect(items[1].querySelector("svg")).toBeInTheDocument(); // complete -> check
+    expect(items[2].textContent).toContain("3"); // current -> number
+    expect(items[3].textContent).toContain("4"); // upcoming -> number
+  });
+
+  it("marks the current step with aria-current='step'", () => {
+    render(<StepperCatto steps={STEPS} currentStep={2} />);
+    expect(screen.getByText("Adding teams").closest("li")).toHaveAttribute(
+      "aria-current",
+      "step"
+    );
+  });
+
+  it("colors current label accent and upcoming subtle; current circle uses accent fill", () => {
+    render(<StepperCatto steps={STEPS} currentStep={2} />);
+    expect(screen.getByText("Adding teams").className).toContain(
+      "text-theme-secondary"
+    );
+    expect(screen.getByText("Seeding").className).toContain(
+      "text-theme-text-subtle"
+    );
+    const currentLi = screen.getByText("Adding teams").closest("li")!;
+    expect(currentLi.querySelector("span")?.className).toContain(
+      "bg-theme-secondary"
+    );
+  });
+
+  it("colors connectors green before the current step and gray after", () => {
+    const { container } = render(<StepperCatto steps={STEPS} currentStep={2} />);
+    const connectors = container.querySelectorAll("li > span.w-6");
+    expect(connectors[0].className).toContain("bg-green-500");
+    expect(connectors[1].className).toContain("bg-green-500");
+    expect(connectors[2].className).toContain("bg-gray-200");
+  });
+
+  it("honors an explicit per-step status override", () => {
+    const steps = [
+      { label: "A", status: "complete" as const },
+      { label: "B", status: "current" as const },
+      { label: "C", status: "upcoming" as const },
+    ];
+    render(<StepperCatto steps={steps} />);
+    expect(screen.getByText("B").closest("li")).toHaveAttribute(
+      "aria-current",
+      "step"
+    );
+  });
+
+  it("renders steps as buttons and fires onStepClick", () => {
+    const onStepClick = vi.fn();
+    render(
+      <StepperCatto steps={STEPS} currentStep={1} onStepClick={onStepClick} />
+    );
+    fireEvent.click(screen.getByText("Seeding"));
+    expect(onStepClick).toHaveBeenCalledWith(3, STEPS[3]);
+  });
+
+  it("does not render buttons without onStepClick", () => {
+    const { container } = render(<StepperCatto steps={STEPS} currentStep={1} />);
+    expect(container.querySelector("button")).not.toBeInTheDocument();
+  });
+
+  it("uses a horizontally scrollable container by default", () => {
+    const { container } = render(<StepperCatto steps={STEPS} currentStep={1} />);
+    expect(container.querySelector(".overflow-x-auto")).toBeInTheDocument();
+  });
+
+  it("renders a vertical layout with descriptions (no horizontal scroll)", () => {
+    const steps = [
+      { label: "Step 1", description: "First thing" },
+      { label: "Step 2", description: "Second thing" },
+    ];
+    const { container } = render(
+      <StepperCatto steps={steps} currentStep={0} orientation="vertical" />
+    );
+    expect(screen.getByText("First thing")).toBeInTheDocument();
+    expect(container.querySelector(".overflow-x-auto")).not.toBeInTheDocument();
   });
 });
