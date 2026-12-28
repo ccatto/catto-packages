@@ -239,4 +239,82 @@ describe("TooltipCatto", () => {
       expect(tip.querySelector(".border-4")).toBeInTheDocument();
     });
   });
+
+  describe("long-press (touch)", () => {
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+    const renderTip = (props = {}) =>
+      render(
+        <TooltipCatto content="Help" longPressDelay={40} {...props}>
+          <button type="button">trigger</button>
+        </TooltipCatto>
+      );
+
+    it("opens after a touch press-and-hold", async () => {
+      const { container } = renderTip();
+      const wrapper = container.firstChild as HTMLElement;
+      fireEvent.pointerDown(wrapper, {
+        pointerType: "touch",
+        clientX: 5,
+        clientY: 5,
+      });
+      expect(await screen.findByRole("tooltip")).toBeInTheDocument();
+    });
+
+    it("hides on release (pointer up)", async () => {
+      const { container } = renderTip();
+      const wrapper = container.firstChild as HTMLElement;
+      fireEvent.pointerDown(wrapper, {
+        pointerType: "touch",
+        clientX: 5,
+        clientY: 5,
+      });
+      await screen.findByRole("tooltip");
+      fireEvent.pointerUp(wrapper, { pointerType: "touch" });
+      await waitFor(() =>
+        expect(screen.queryByRole("tooltip")).not.toBeInTheDocument()
+      );
+    });
+
+    it("cancels when the finger moves (scroll/drag, not a press)", async () => {
+      const { container } = renderTip();
+      const wrapper = container.firstChild as HTMLElement;
+      fireEvent.pointerDown(wrapper, {
+        pointerType: "touch",
+        clientX: 5,
+        clientY: 5,
+      });
+      fireEvent.pointerMove(wrapper, {
+        pointerType: "touch",
+        clientX: 60,
+        clientY: 5,
+      });
+      await sleep(80);
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    });
+
+    it("does not long-press for a mouse pointer (hover path only)", async () => {
+      const { container } = renderTip();
+      const wrapper = container.firstChild as HTMLElement;
+      fireEvent.pointerDown(wrapper, {
+        pointerType: "mouse",
+        clientX: 5,
+        clientY: 5,
+      });
+      await sleep(80);
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    });
+
+    it("is disabled with touchTrigger='off'", async () => {
+      const { container } = renderTip({ touchTrigger: "off" });
+      const wrapper = container.firstChild as HTMLElement;
+      fireEvent.pointerDown(wrapper, {
+        pointerType: "touch",
+        clientX: 5,
+        clientY: 5,
+      });
+      await sleep(80);
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    });
+  });
 });

@@ -33,6 +33,18 @@ export interface TooltipCattoProps {
   maxWidth?: string;
   /** Extra offset/spacing from the trigger element (in pixels) */
   offset?: number;
+  /**
+   * How the tooltip opens on touch devices (no hover). `"longPress"` (default,
+   * matching Material UI's touch behavior) shows it after a press-and-hold and
+   * hides on release; the trigger suppresses the iOS selection/callout and the
+   * press cancels on scroll/drag, so native gestures elsewhere are untouched. Set
+   * `"off"` to keep a tooltip inert on touch. Desktop hover/focus is unchanged.
+   */
+  touchTrigger?: "longPress" | "off";
+  /** Press-and-hold duration (ms) before a long-press opens the tooltip. Default 450. */
+  longPressDelay?: number;
+  /** Fire a short haptic (navigator.vibrate) when a long-press opens. Default false. */
+  longPressHaptic?: boolean;
 }
 
 const TOOLTIP_BASE_OFFSET_PX = 8;
@@ -120,9 +132,15 @@ const TooltipCatto = ({
   delay = 200,
   maxWidth = "220px",
   offset = 0,
+  touchTrigger = "longPress",
+  longPressDelay = 450,
+  longPressHaptic = false,
 }: TooltipCattoProps) => {
   const triggerRef = useRef<HTMLDivElement>(null);
   const showTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Long-press (touch) state: timer + the press start point for move-cancel.
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pressStart = useRef<{ x: number; y: number } | null>(null);
   const [open, setOpen] = useState(false);
   const [visible, setVisible] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -137,6 +155,9 @@ const TooltipCatto = ({
     return () => {
       if (showTimer.current) {
         clearTimeout(showTimer.current);
+      }
+      if (pressTimer.current) {
+        clearTimeout(pressTimer.current);
       }
     };
   }, []);
@@ -181,6 +202,59 @@ const TooltipCatto = ({
     setOpen(false);
     setVisible(false);
   }, []);
+
+  // ----- Long-press (touch) trigger -----
+  const cancelLongPress = useCallback(() => {
+    if (pressTimer.current) {
+      clearTimeout(pressTimer.current);
+      pressTimer.current = null;
+    }
+    pressStart.current = null;
+  }, []);
+
+  // Start the hold timer on touch/pen (never mouse — mouse uses hover/focus).
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent) => {
+      if (touchTrigger === "off" || e.pointerType === "mouse") {
+        return;
+      }
+      pressStart.current = { x: e.clientX, y: e.clientY };
+      if (pressTimer.current) {
+        clearTimeout(pressTimer.current);
+      }
+      pressTimer.current = setTimeout(() => {
+        updatePosition();
+        setOpen(true);
+        if (longPressHaptic && typeof navigator !== "undefined") {
+          navigator.vibrate?.(10);
+        }
+      }, longPressDelay);
+    },
+    [touchTrigger, longPressDelay, longPressHaptic, updatePosition]
+  );
+
+  // Movement beyond a small threshold means it's a scroll/drag, not a press.
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent) => {
+      const start = pressStart.current;
+      if (!start || !pressTimer.current) {
+        return;
+      }
+      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) {
+        cancelLongPress();
+      }
+    },
+    [cancelLongPress]
+  );
+
+  // Release / cancel: press-and-hold to peek, release to dismiss.
+  const handlePointerEnd = useCallback(() => {
+    if (touchTrigger === "off") {
+      return;
+    }
+    cancelLongPress();
+    hide();
+  }, [touchTrigger, cancelLongPress, hide]);
 
   // Fade/scale in on the frame after mount.
   useEffect(() => {
@@ -242,13 +316,24 @@ const TooltipCatto = ({
   return (
     <div
       ref={triggerRef}
-      className={cn("inline-block", className)}
+      className={cn(
+        "inline-block",
+        // On touch, a hold shouldn't start iOS text-selection / the callout menu.
+        touchTrigger === "longPress" &&
+          "select-none [-webkit-touch-callout:none]",
+        className
+      )}
       onMouseEnter={show}
       onMouseLeave={hide}
       onFocus={show}
       onBlur={hide}
       // Hide on click (e.g. link navigation); re-shows on next hover.
       onClick={hide}
+      // Touch long-press (no-ops for mouse / when touchTrigger="off").
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
     >
       {children}
 
