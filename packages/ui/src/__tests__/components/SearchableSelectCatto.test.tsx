@@ -64,7 +64,7 @@ describe("SearchableSelectCatto", () => {
       );
 
       const input = screen.getByRole("textbox");
-      fireEvent.click(input);
+      fireEvent.pointerDown(input);
 
       // Should show all options
       expect(screen.getByRole("option", { name: "Apple" })).toBeInTheDocument();
@@ -89,7 +89,7 @@ describe("SearchableSelectCatto", () => {
       );
 
       // Open dropdown
-      fireEvent.click(screen.getByRole("textbox"));
+      fireEvent.pointerDown(screen.getByRole("textbox"));
       expect(screen.getByRole("option", { name: "Apple" })).toBeInTheDocument();
 
       // Click outside
@@ -110,10 +110,10 @@ describe("SearchableSelectCatto", () => {
       );
 
       // Open dropdown
-      fireEvent.click(screen.getByRole("textbox"));
+      fireEvent.pointerDown(screen.getByRole("textbox"));
 
       // Select option
-      fireEvent.click(screen.getByRole("option", { name: "Apple" }));
+      fireEvent.pointerDown(screen.getByRole("option", { name: "Apple" }));
 
       expect(
         screen.queryByRole("option", { name: "Apple" })
@@ -132,7 +132,7 @@ describe("SearchableSelectCatto", () => {
       );
 
       const input = screen.getByRole("textbox");
-      fireEvent.click(input);
+      fireEvent.pointerDown(input);
       fireEvent.change(input, { target: { value: "app" } });
 
       // Should only show Apple
@@ -153,7 +153,7 @@ describe("SearchableSelectCatto", () => {
       );
 
       const input = screen.getByRole("textbox");
-      fireEvent.click(input);
+      fireEvent.pointerDown(input);
       fireEvent.change(input, { target: { value: "xyz" } });
 
       expect(screen.getByText("No fruits found")).toBeInTheDocument();
@@ -169,7 +169,7 @@ describe("SearchableSelectCatto", () => {
       );
 
       const input = screen.getByRole("textbox");
-      fireEvent.click(input);
+      fireEvent.pointerDown(input);
       fireEvent.change(input, { target: { value: "APPLE" } });
 
       expect(screen.getByRole("option", { name: "Apple" })).toBeInTheDocument();
@@ -187,8 +187,8 @@ describe("SearchableSelectCatto", () => {
         />
       );
 
-      fireEvent.click(screen.getByRole("textbox"));
-      fireEvent.click(screen.getByRole("option", { name: "Cherry" }));
+      fireEvent.pointerDown(screen.getByRole("textbox"));
+      fireEvent.pointerDown(screen.getByRole("option", { name: "Cherry" }));
 
       expect(handleChange).toHaveBeenCalledTimes(1);
       expect(handleChange).toHaveBeenCalledWith("cherry");
@@ -203,7 +203,7 @@ describe("SearchableSelectCatto", () => {
         />
       );
 
-      fireEvent.click(screen.getByRole("textbox"));
+      fireEvent.pointerDown(screen.getByRole("textbox"));
 
       const selectedOption = screen.getByRole("option", { name: "Banana" });
       const checkIcon = selectedOption.querySelector("svg");
@@ -219,7 +219,7 @@ describe("SearchableSelectCatto", () => {
         />
       );
 
-      fireEvent.click(screen.getByRole("textbox"));
+      fireEvent.pointerDown(screen.getByRole("textbox"));
 
       const selectedOption = screen.getByRole("option", { name: "Grape" });
       expect(selectedOption).toHaveAttribute("aria-selected", "true");
@@ -243,7 +243,7 @@ describe("SearchableSelectCatto", () => {
       );
 
       const input = screen.getByRole("textbox");
-      fireEvent.click(input);
+      fireEvent.pointerDown(input);
       fireEvent.change(input, { target: { value: "mango" } });
 
       expect(screen.getByText('Add new fruit: "mango"')).toBeInTheDocument();
@@ -262,10 +262,10 @@ describe("SearchableSelectCatto", () => {
       );
 
       const input = screen.getByRole("textbox");
-      fireEvent.click(input);
+      fireEvent.pointerDown(input);
       fireEvent.change(input, { target: { value: "mango" } });
 
-      fireEvent.click(screen.getByText(/Create new: "mango"/));
+      fireEvent.pointerDown(screen.getByText(/Create new: "mango"/));
 
       expect(handleCreateNew).toHaveBeenCalledWith("mango");
     });
@@ -282,7 +282,7 @@ describe("SearchableSelectCatto", () => {
         />
       );
 
-      fireEvent.click(screen.getByRole("textbox"));
+      fireEvent.pointerDown(screen.getByRole("textbox"));
 
       expect(screen.queryByRole("option")).not.toBeInTheDocument();
     });
@@ -342,7 +342,7 @@ describe("SearchableSelectCatto", () => {
       );
 
       const input = screen.getByRole("textbox");
-      fireEvent.click(input);
+      fireEvent.pointerDown(input);
 
       expect(screen.getByRole("option", { name: "Apple" })).toBeInTheDocument();
 
@@ -363,7 +363,7 @@ describe("SearchableSelectCatto", () => {
       );
 
       const input = screen.getByRole("textbox");
-      fireEvent.click(input);
+      fireEvent.pointerDown(input);
 
       // Press arrow down to focus first option
       fireEvent.keyDown(input, { key: "ArrowDown" });
@@ -513,7 +513,7 @@ describe("SearchableSelectCatto", () => {
           onChange={vi.fn()}
         />
       );
-      fireEvent.click(screen.getByRole("textbox"));
+      fireEvent.pointerDown(screen.getByRole("textbox"));
 
       const option = screen.getByRole("option", { name: "Apple" });
       // Portaled: the option lives under document.body, not inside the trigger.
@@ -532,7 +532,7 @@ describe("SearchableSelectCatto", () => {
           onChange={vi.fn()}
         />
       );
-      fireEvent.click(screen.getByRole("textbox"));
+      fireEvent.pointerDown(screen.getByRole("textbox"));
 
       // role="listbox" lets a host modal treat this portaled menu as "inside".
       const menu = screen.getByRole("listbox");

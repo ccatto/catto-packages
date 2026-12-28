@@ -117,4 +117,31 @@ describe("MultiSelectCatto", () => {
       expect(screen.queryByText("Alpha")).not.toBeInTheDocument();
     });
   });
+
+  describe("touch / pointer (drawer-safe)", () => {
+    it("toggles an option on a touch pointerDown", () => {
+      const onChange = vi.fn();
+      render(
+        <MultiSelectCatto options={options} selectedValues={[]} onChange={onChange} />
+      );
+      open();
+      const alpha = screen.getByText("Alpha").closest("button")!;
+      fireEvent.pointerDown(alpha, { pointerType: "touch" });
+      expect(onChange).toHaveBeenCalledWith(["a"]);
+    });
+
+    it("ignores a mouse pointerDown (mouse keeps using click, no double-toggle)", () => {
+      const onChange = vi.fn();
+      render(
+        <MultiSelectCatto options={options} selectedValues={[]} onChange={onChange} />
+      );
+      open();
+      const alpha = screen.getByText("Alpha").closest("button")!;
+      fireEvent.pointerDown(alpha, { pointerType: "mouse" });
+      expect(onChange).not.toHaveBeenCalled();
+      // The click path still toggles for mouse.
+      fireEvent.click(alpha);
+      expect(onChange).toHaveBeenCalledWith(["a"]);
+    });
+  });
 });

@@ -57,7 +57,7 @@ describe("ThemeSwitcherCatto", () => {
 
       // Click to open dropdown
       const trigger = screen.getByRole("combobox");
-      fireEvent.click(trigger);
+      fireEvent.pointerDown(trigger);
 
       // After opening, there will be multiple Corporate Steel texts (trigger + option)
       const themeOptions = screen.getAllByText("Corporate Steel");
@@ -109,13 +109,13 @@ describe("ThemeSwitcherCatto", () => {
 
       // Open dropdown
       const trigger = screen.getByRole("combobox");
-      fireEvent.click(trigger);
+      fireEvent.pointerDown(trigger);
 
       // Click on Neon Pulse option
       const neonPulseOption = screen.getByRole("option", {
         name: /Neon Pulse/i,
       });
-      fireEvent.click(neonPulseOption);
+      fireEvent.pointerDown(neonPulseOption);
 
       // Verify the theme changed (the select now shows Neon Pulse)
       expect(screen.getByText("Neon Pulse")).toBeInTheDocument();

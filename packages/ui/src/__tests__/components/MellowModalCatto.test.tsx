@@ -548,15 +548,18 @@ describe("MellowModalCatto", () => {
       );
 
       // Open the select; its menu portals to document.body (role="listbox").
-      fireEvent.click(screen.getByRole("textbox"));
+      fireEvent.pointerDown(screen.getByRole("textbox"));
       const option = screen.getByRole("option", { name: "Apple" });
 
-      // React bubbles the portaled option's mouse events up to the modal
-      // overlay; the modal must recognize the listbox as "inside" and NOT close.
+      // React bubbles the portaled option's mouse events up to the modal overlay;
+      // a press inside the listbox must be recognized as "inside" so the modal
+      // does NOT close.
       fireEvent.mouseDown(option);
       fireEvent.mouseUp(option);
-      fireEvent.click(option);
+      expect(handleClose).not.toHaveBeenCalled();
 
+      // Selection happens on pointerdown (drawer/touch-safe).
+      fireEvent.pointerDown(option);
       expect(handleChange).toHaveBeenCalledWith("a");
       expect(handleClose).not.toHaveBeenCalled();
       // The modal is still open.

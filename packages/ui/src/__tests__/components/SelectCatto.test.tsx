@@ -50,7 +50,7 @@ describe("SelectCatto", () => {
     it("opens dropdown on click", () => {
       render(<SelectCatto options={mockOptions} value="" onChange={vi.fn()} />);
 
-      fireEvent.click(screen.getByText("Select an option"));
+      fireEvent.pointerDown(screen.getByText("Select an option"));
 
       expect(screen.getByRole("listbox")).toBeInTheDocument();
       expect(
@@ -73,7 +73,7 @@ describe("SelectCatto", () => {
       );
 
       // Open dropdown
-      fireEvent.click(screen.getByText("Select an option"));
+      fireEvent.pointerDown(screen.getByText("Select an option"));
       expect(screen.getByRole("listbox")).toBeInTheDocument();
 
       // Click outside
@@ -86,10 +86,10 @@ describe("SelectCatto", () => {
       render(<SelectCatto options={mockOptions} value="" onChange={vi.fn()} />);
 
       // Open dropdown
-      fireEvent.click(screen.getByText("Select an option"));
+      fireEvent.pointerDown(screen.getByText("Select an option"));
 
       // Select option
-      fireEvent.click(screen.getByRole("option", { name: "Option 1" }));
+      fireEvent.pointerDown(screen.getByRole("option", { name: "Option 1" }));
 
       expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     });
@@ -103,10 +103,10 @@ describe("SelectCatto", () => {
       );
 
       // Open dropdown
-      fireEvent.click(screen.getByText("Select an option"));
+      fireEvent.pointerDown(screen.getByText("Select an option"));
 
       // Select option
-      fireEvent.click(screen.getByRole("option", { name: "Option 2" }));
+      fireEvent.pointerDown(screen.getByRole("option", { name: "Option 2" }));
 
       expect(handleChange).toHaveBeenCalledTimes(1);
       expect(handleChange).toHaveBeenCalledWith("option2");
@@ -118,7 +118,7 @@ describe("SelectCatto", () => {
       );
 
       // Open dropdown
-      fireEvent.click(screen.getByText("Option 1"));
+      fireEvent.pointerDown(screen.getByText("Option 1"));
 
       // The selected option should have a Check icon (SVG)
       const selectedOption = screen.getByRole("option", { name: "Option 1" });
@@ -132,7 +132,7 @@ describe("SelectCatto", () => {
       );
 
       // Open dropdown
-      fireEvent.click(screen.getByText("Option 2"));
+      fireEvent.pointerDown(screen.getByText("Option 2"));
 
       const selectedOption = screen.getByRole("option", { name: "Option 2" });
       expect(selectedOption).toHaveAttribute("aria-selected", "true");
@@ -181,7 +181,7 @@ describe("SelectCatto", () => {
         />
       );
 
-      fireEvent.click(screen.getByText("Select an option"));
+      fireEvent.pointerDown(screen.getByText("Select an option"));
 
       expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     });
@@ -352,7 +352,7 @@ describe("SelectCatto", () => {
       const trigger = container.querySelector("[aria-expanded]");
       expect(trigger).toHaveAttribute("aria-expanded", "false");
 
-      fireEvent.click(screen.getByText("Select an option"));
+      fireEvent.pointerDown(screen.getByText("Select an option"));
 
       expect(trigger).toHaveAttribute("aria-expanded", "true");
     });
@@ -427,7 +427,7 @@ describe("SelectCatto", () => {
       const trigger = screen.getByRole("combobox");
 
       // Open dropdown
-      fireEvent.click(trigger);
+      fireEvent.pointerDown(trigger);
       expect(screen.getByRole("listbox")).toBeInTheDocument();
 
       // Press "n" — should focus Nebraska (first N option)
@@ -450,7 +450,7 @@ describe("SelectCatto", () => {
       const trigger = screen.getByRole("combobox");
 
       // Open dropdown
-      fireEvent.click(trigger);
+      fireEvent.pointerDown(trigger);
 
       // Press "n" — should focus Nebraska
       fireEvent.keyDown(trigger, { key: "n" });
@@ -490,7 +490,7 @@ describe("SelectCatto", () => {
       const trigger = screen.getByRole("combobox");
 
       // Open dropdown
-      fireEvent.click(trigger);
+      fireEvent.pointerDown(trigger);
 
       // Type "ne" quickly — should match "Nebraska" (not "Nevada")
       fireEvent.keyDown(trigger, { key: "n" });
@@ -515,7 +515,7 @@ describe("SelectCatto", () => {
       const trigger = screen.getByRole("combobox");
 
       // Open dropdown
-      fireEvent.click(trigger);
+      fireEvent.pointerDown(trigger);
 
       // Type "f" to jump to Florida
       fireEvent.keyDown(trigger, { key: "f" });
@@ -542,7 +542,7 @@ describe("SelectCatto", () => {
       const trigger = screen.getByRole("combobox");
 
       // Open dropdown
-      fireEvent.click(trigger);
+      fireEvent.pointerDown(trigger);
 
       // Press "a" — Alabama
       fireEvent.keyDown(trigger, { key: "a" });
@@ -574,7 +574,7 @@ describe("SelectCatto", () => {
 
     const openAndGetOptions = () => {
       render(<SelectCatto options={fourOptions} value="" onChange={vi.fn()} />);
-      fireEvent.click(screen.getByText("Select an option"));
+      fireEvent.pointerDown(screen.getByText("Select an option"));
       return fourOptions.map((o) =>
         screen.getByRole("option", { name: o.label })
       );
@@ -629,13 +629,44 @@ describe("SelectCatto", () => {
   describe("corner clipping", () => {
     it("insets the menu (p-1) and rounds options (rounded-md) so top/bottom corners are not clipped", () => {
       render(<SelectCatto options={mockOptions} value="" onChange={vi.fn()} />);
-      fireEvent.click(screen.getByText("Select an option"));
+      fireEvent.pointerDown(screen.getByText("Select an option"));
 
       const listbox = screen.getByRole("listbox");
       expect(listbox).toHaveClass("p-1");
 
       const firstOption = screen.getByRole("option", { name: "Option 1" });
       expect(firstOption.className).toContain("rounded-md");
+    });
+  });
+
+  describe("touch / pointer (drawer-safe)", () => {
+    // In a vaul drawer / overflow-scroll container the parent's touch gesture can
+    // swallow the click before it is synthesized, so SelectCatto opens and selects
+    // on pointerdown (fires for touch + pen + mouse).
+    it("opens and selects an option via pointerDown (touch)", () => {
+      const onChange = vi.fn();
+      render(<SelectCatto options={mockOptions} value="" onChange={onChange} />);
+
+      fireEvent.pointerDown(screen.getByText("Select an option"), {
+        pointerType: "touch",
+      });
+      expect(screen.getByRole("listbox")).toBeInTheDocument();
+
+      fireEvent.pointerDown(screen.getByRole("option", { name: "Option 3" }), {
+        pointerType: "touch",
+      });
+      expect(onChange).toHaveBeenCalledWith("option3");
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    });
+
+    it("a trailing click after a pointerdown-select does not reopen the menu", () => {
+      render(<SelectCatto options={mockOptions} value="" onChange={vi.fn()} />);
+      fireEvent.pointerDown(screen.getByText("Select an option"));
+      fireEvent.pointerDown(screen.getByRole("option", { name: "Option 1" }));
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+      // The trigger has no onClick, so a synthetic click cannot re-toggle it open.
+      fireEvent.click(screen.getByRole("combobox"));
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     });
   });
 });

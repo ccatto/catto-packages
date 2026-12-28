@@ -340,6 +340,17 @@ const MultiSelectCatto = ({
           optionRefs.current[index] = el;
         }}
         onClick={() => !isOptionDisabled && handleToggle(option.value)}
+        // Touch/pen: select on pointerdown so it works inside a drawer /
+        // overflow-scroll container (where the parent's touch gesture can swallow
+        // the click). Gated to non-mouse so mouse + keyboard keep using onClick
+        // unchanged; preventDefault suppresses the trailing click so touch can't
+        // double-toggle.
+        onPointerDown={(e) => {
+          if (e.pointerType === "mouse") return;
+          if (isOptionDisabled) return;
+          e.preventDefault();
+          handleToggle(option.value);
+        }}
         onKeyDown={(e) => handleOptionKeyDown(e, index)}
         disabled={isOptionDisabled}
         className={`
@@ -454,6 +465,14 @@ const MultiSelectCatto = ({
         type="button"
         ref={triggerRef}
         onClick={() => !disabled && setIsOpen(!isOpen)}
+        // Touch/pen: open on pointerdown so it works inside a drawer (gated to
+        // non-mouse; mouse + keyboard keep onClick; preventDefault suppresses the
+        // trailing click so it can't immediately re-toggle).
+        onPointerDown={(e) => {
+          if (e.pointerType === "mouse" || disabled) return;
+          e.preventDefault();
+          setIsOpen(!isOpen);
+        }}
         onKeyDown={(e) => {
           if (disabled) return;
           if (e.key === "ArrowDown") {

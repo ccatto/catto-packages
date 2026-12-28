@@ -5,6 +5,26 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.26.1] - 2026-12-27
+
+### Fixed
+
+- **Dropdowns are now usable on touch inside a drawer / overflow-scroll container.**
+  `SelectCatto`, `SearchableSelectCatto`, and `MultiSelectCatto` selected on `onClick`
+  only; inside a vaul bottom-sheet (or any element with swipe/scroll touch handling)
+  the parent's touch-gesture detection consumed the touch before a click was
+  synthesized, so on mobile the menu couldn't be opened or an option chosen (desktop
+  worked). Selection + open now happen on **pointerdown** (fires for mouse/touch/pen,
+  before a touch-move can cancel it):
+  - `SelectCatto` / `SearchableSelectCatto` (div-based): trigger opens and options
+    select on `pointerDown` (options `preventDefault` + `stopPropagation` so they
+    don't bubble to the trigger toggle or leave a trailing click that reopens the
+    menu). Keyboard nav (arrow/enter/esc/typeahead) and outside-click/Escape close
+    are unchanged.
+  - `MultiSelectCatto` (button-based): adds a touch/pen-gated `pointerDown` (mouse +
+    keyboard keep using the existing `onClick`, so no double-toggle), with
+    `preventDefault` to suppress the trailing click.
+
 ## [1.26.0] - 2026-12-27
 
 ### Added
