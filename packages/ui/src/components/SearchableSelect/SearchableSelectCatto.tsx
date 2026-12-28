@@ -406,7 +406,10 @@ const SearchableSelectCatto = forwardRef<
             error && "border-red-500 ring-1 ring-red-500",
             isOpen && "ring-2 ring-theme-primary"
           )}
-          onClick={handleContainerClick}
+          // Pointerdown (not click) so it opens on touch inside a drawer /
+          // overflow-scroll container, where touch-gesture handling can swallow
+          // the click before it is synthesized.
+          onPointerDown={handleContainerClick}
         >
           <input
             ref={inputRef}
@@ -423,9 +426,11 @@ const SearchableSelectCatto = forwardRef<
             onKeyDown={handleKeyDown}
             disabled={disabled}
             autoComplete="off"
-            onClick={(e) => {
+            // Stop propagation so tapping the input to type doesn't bubble to the
+            // container toggle (which would close the menu); just open if closed.
+            onPointerDown={(e) => {
               e.stopPropagation();
-              if (!isOpen) {
+              if (!isOpen && !disabled) {
                 setIsOpen(true);
               }
             }}
@@ -471,7 +476,10 @@ const SearchableSelectCatto = forwardRef<
                     optionRefs.current[index] = el;
                   }}
                   className={getOptionClasses(option.value === value)}
-                  onClick={() => {
+                  // Select on pointerdown so it works on touch inside a drawer.
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
                     onChange(option.value);
                     setIsOpen(false);
                   }}
@@ -508,7 +516,9 @@ const SearchableSelectCatto = forwardRef<
                     "text-theme-primary",
                     "hover:bg-theme-primary-subtle"
                   )}
-                  onClick={() => {
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
                     onCreateNew(searchText);
                     setIsOpen(false);
                   }}

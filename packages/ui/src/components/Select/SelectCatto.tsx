@@ -263,7 +263,11 @@ const SelectCatto = forwardRef<HTMLDivElement, SelectCattoProps>(
         {label && <label className={getLabelStyles()}>{label}</label>}
         <div
           className={`relative w-full ${className}`}
-          onClick={() => !disabled && setIsOpen(!isOpen)}
+          // Toggle on pointerdown (not click) so it works on touch inside a
+          // drawer / overflow-scroll container, where the parent's touch-gesture
+          // handling can swallow the touch before a click is synthesized. Pointer
+          // events fire for mouse + touch + pen. Keyboard stays on onKeyDown.
+          onPointerDown={() => !disabled && setIsOpen(!isOpen)}
           onKeyDown={(event) => {
             const pendingIndex = handleKeyDown(
               event,
@@ -340,7 +344,12 @@ const SelectCatto = forwardRef<HTMLDivElement, SelectCattoProps>(
                 <div
                   key={option.value}
                   className={getDropdownItemStyles(option.value === value)}
-                  onClick={(e) => {
+                  // Select on pointerdown (not click): fires for touch before a
+                  // drawer's touch-move gesture can cancel it. preventDefault +
+                  // stopPropagation keep it from bubbling to the trigger toggle or
+                  // producing a trailing click that reopens the menu.
+                  onPointerDown={(e) => {
+                    e.preventDefault();
                     e.stopPropagation();
                     onChange(option.value);
                     setIsOpen(false);
