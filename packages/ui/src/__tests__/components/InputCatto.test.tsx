@@ -1,5 +1,5 @@
 // @ccatto/ui - InputCatto Tests
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import InputCatto from "../../components/Input/InputCatto";
 import { fireEvent, render, screen } from "../test-utils";
 
@@ -391,6 +391,62 @@ describe("InputCatto", () => {
 
       const input = screen.getByRole("textbox");
       expect(input.className).toContain("w-1/2");
+    });
+  });
+
+  describe("selectOnFocus", () => {
+    // Run the deferred rAF synchronously so select() is observable in the test.
+    const runRafSync = () =>
+      vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+        cb(0);
+        return 0;
+      });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    it("selects all on focus by default for a number input", () => {
+      runRafSync();
+      const selectSpy = vi.spyOn(HTMLInputElement.prototype, "select");
+      render(<InputCatto type="number" placeholder="score" />);
+      fireEvent.focus(screen.getByPlaceholderText("score"));
+      expect(selectSpy).toHaveBeenCalled();
+    });
+
+    it("does NOT select on focus by default for a text input", () => {
+      runRafSync();
+      const selectSpy = vi.spyOn(HTMLInputElement.prototype, "select");
+      render(<InputCatto placeholder="name" />);
+      fireEvent.focus(screen.getByPlaceholderText("name"));
+      expect(selectSpy).not.toHaveBeenCalled();
+    });
+
+    it("can be disabled on a number input via selectOnFocus={false}", () => {
+      runRafSync();
+      const selectSpy = vi.spyOn(HTMLInputElement.prototype, "select");
+      render(
+        <InputCatto type="number" selectOnFocus={false} placeholder="score" />
+      );
+      fireEvent.focus(screen.getByPlaceholderText("score"));
+      expect(selectSpy).not.toHaveBeenCalled();
+    });
+
+    it("can be enabled on a text input via selectOnFocus", () => {
+      runRafSync();
+      const selectSpy = vi.spyOn(HTMLInputElement.prototype, "select");
+      render(<InputCatto selectOnFocus placeholder="name" />);
+      fireEvent.focus(screen.getByPlaceholderText("name"));
+      expect(selectSpy).toHaveBeenCalled();
+    });
+
+    it("still calls the consumer onFocus", () => {
+      runRafSync();
+      const onFocus = vi.fn();
+      render(<InputCatto type="number" placeholder="score" onFocus={onFocus} />);
+      fireEvent.focus(screen.getByPlaceholderText("score"));
+      expect(onFocus).toHaveBeenCalledTimes(1);
     });
   });
 });

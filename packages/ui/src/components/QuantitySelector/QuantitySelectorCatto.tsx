@@ -185,6 +185,22 @@ const QuantitySelectorCatto = forwardRef<
             type="number"
             value={value}
             onChange={handleInputChange}
+            onFocus={(e) => {
+              // Select on focus so typing replaces the quantity (e.g. "1" -> "4",
+              // not "14"). Deferred so a focusing click's mouseup keeps it selected.
+              const el = e.currentTarget;
+              const raf =
+                typeof requestAnimationFrame !== "undefined"
+                  ? requestAnimationFrame
+                  : (cb: FrameRequestCallback) => setTimeout(() => cb(0), 0);
+              raf(() => {
+                try {
+                  el?.select();
+                } catch {
+                  // no-op
+                }
+              });
+            }}
             min={min}
             max={max}
             step={step}

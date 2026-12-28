@@ -57,6 +57,13 @@ export interface InputCattoProps extends Omit<
   clearAriaLabel?: string;
   /** Called after the field is cleared (fires in addition to onChange). */
   onClear?: () => void;
+
+  /**
+   * Select all text on focus so the first keystroke replaces the value (great for
+   * number fields where a default like `0` should be overwritten rather than
+   * producing `40`/`04`). Defaults to `true` for `type="number"`, `false` otherwise.
+   */
+  selectOnFocus?: boolean;
 }
 
 const InputCatto = forwardRef<HTMLInputElement, InputCattoProps>(
@@ -85,6 +92,8 @@ const InputCatto = forwardRef<HTMLInputElement, InputCattoProps>(
       clearable = true,
       clearAriaLabel = "Clear",
       onClear,
+      // Number fields default to select-on-focus so typing replaces the value.
+      selectOnFocus = type === "number",
       id: providedId,
       ...props
     },
@@ -199,6 +208,22 @@ const InputCatto = forwardRef<HTMLInputElement, InputCattoProps>(
     // Handle focus
     const handleFocus = (e: React.FocusEvent<HTMLInputElement>): void => {
       setIsFocused(true);
+      if (selectOnFocus) {
+        // Defer so a focusing click's mouseup doesn't immediately clear the
+        // selection; also works for keyboard/tab focus. Use the stable ref.
+        const el = inputRef.current;
+        const raf =
+          typeof requestAnimationFrame !== "undefined"
+            ? requestAnimationFrame
+            : (cb: FrameRequestCallback) => setTimeout(() => cb(0), 0);
+        raf(() => {
+          try {
+            el?.select();
+          } catch {
+            // no-op (some input types disallow select())
+          }
+        });
+      }
       onFocus?.(e);
     };
 
