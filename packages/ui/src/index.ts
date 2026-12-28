@@ -425,6 +425,14 @@ export type {
   CalendarVariant,
 } from "./components/Calendar";
 
+// Markdown (GFM renderer + optional editor; untrusted-safe, no raw HTML)
+export { MarkdownCatto, MarkdownEditorCatto } from "./components/Markdown";
+export type {
+  MarkdownCattoProps,
+  MarkdownSize,
+  MarkdownEditorCattoProps,
+} from "./components/Markdown";
+
 // DatePicker
 export { DatePickerCatto } from "./components/DatePicker";
 export type {

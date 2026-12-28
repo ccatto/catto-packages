@@ -5,6 +5,32 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.0] - 2026-12-28
+
+### Added
+
+- **`MarkdownCatto`** — renders Markdown (GFM) to brand-styled, dark-mode-aware HTML
+  (`<MarkdownCatto content size? className? />`). Built on `react-markdown` + `remark-gfm`.
+  - **Untrusted-safe:** raw HTML is NOT enabled (react-markdown ignores embedded HTML by
+    default - no scripts, no `rehype-raw`); links get `target="_blank"` +
+    `rel="noopener noreferrer"`.
+  - Carries its own element styles (no dependency on `@tailwindcss/typography`): styled
+    h1-h4, paragraphs, nested lists, blockquotes, inline code + code blocks, `hr`, and blue
+    underlined links. **GFM tables are bordered and wrapped in an `overflow-x-auto`
+    container** so wide tables scroll instead of breaking mobile layout. Dark-first, no
+    purple, no pure white/black (slate/gray + theme tokens). `size` = `sm`/`md`/`lg`.
+  - `react-markdown` + `remark-gfm` are externalized by the build, so consumers that don't
+    import `MarkdownCatto` don't pull them.
+- **`MarkdownEditorCatto`** — a Markdown textarea with an Edit / Preview toggle (Preview
+  renders `MarkdownCatto`), for admin-authored content.
+- **`TooltipCatto` long-press on touch.** New `touchTrigger` prop (default `"longPress"`,
+  matching Material UI's touch behavior) shows the tooltip on press-and-hold and hides on
+  release - so tooltips are usable on mobile (no hover). The press cancels on scroll/drag
+  (>10px move) and the trigger suppresses the iOS selection/callout, so native gestures
+  elsewhere are untouched; gated to non-mouse pointers so desktop hover/focus is unchanged.
+  Opt out per tooltip with `touchTrigger="off"`. Also adds `longPressDelay` (default 450ms)
+  and optional `longPressHaptic`.
+
 ## [1.26.2] - 2026-12-28
 
 ### Fixed
