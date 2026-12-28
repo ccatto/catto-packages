@@ -5,6 +5,17 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.26.2] - 2026-12-28
+
+### Fixed
+
+- **`ButtonCatto` focus ring now uses `focus-visible:` instead of `focus:`** across the
+  base and every variant, so the ring only shows on keyboard focus, not after a mouse
+  click (no stray ring box left behind). Same pattern already used on `TabsCatto`.
+- **`goGreen` and `danger` focus rings darkened** (`green-500` -> `green-700`,
+  `red-500` -> `red-700`) so the ring is visible against the button's own fill - the
+  same-shade green ring on the Save button was nearly invisible when tabbed to. No API change.
+
 ## [1.26.1] - 2026-12-27
 
 ### Fixed

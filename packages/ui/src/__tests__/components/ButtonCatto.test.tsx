@@ -281,4 +281,24 @@ describe("ButtonCatto", () => {
       expect(button).toHaveClass("bg-theme-primary");
     });
   });
+
+  describe("focus ring", () => {
+    it("uses focus-visible (not focus) so a mouse click leaves no ring", () => {
+      render(<ButtonCatto>Go</ButtonCatto>);
+      const cls = screen.getByRole("button").className;
+      expect(cls).toContain("focus-visible:ring-2");
+      expect(cls).not.toContain("focus:ring-2");
+    });
+
+    it("uses a darker ring on status variants so it shows against the fill", () => {
+      const { rerender } = render(<ButtonCatto variant="goGreen">Save</ButtonCatto>);
+      expect(screen.getByRole("button").className).toContain(
+        "focus-visible:ring-green-700"
+      );
+      rerender(<ButtonCatto variant="danger">Delete</ButtonCatto>);
+      expect(screen.getByRole("button").className).toContain(
+        "focus-visible:ring-red-700"
+      );
+    });
+  });
 });
