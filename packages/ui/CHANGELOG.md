@@ -5,6 +5,23 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.28.0] - 2026-12-28
+
+### Added
+
+- **`StepperCatto`** — the recommended flagship progress stepper. Labeled steps with
+  **green check = complete, accent (theme-secondary) number = current, gray number =
+  upcoming**, colored connectors, and theme-aware/dark-first styling.
+  - Controlled: pass `steps` + `currentStep` (status derived per step), or set an explicit
+    per-step `status`. `orientation` `"horizontal"` (default) or `"vertical"` (with optional
+    `description`), `size` `sm`/`md`/`lg`, optional `onStepClick` (steps become buttons),
+    `aria-current="step"` on the active step.
+  - **Mobile-aware horizontal**: scrolls when it overflows, auto-centers the current step
+    (via `scrollTo`, so the page never jumps), and shows a right-edge chevron hint.
+    Connectors are vertically centered on the circles.
+  - `ProgressStepperCatto` / `DetailedStepperCatto` remain for back-compat; `StepperCatto`
+    is the one to reach for.
+
 ## [1.27.0] - 2026-12-28
 
 ### Added

@@ -387,12 +387,18 @@ export type {
 export { default as ThemeToggleCatto } from "./components/ThemeToggle/ThemeToggleCatto";
 export type { ThemeToggleCattoProps } from "./components/ThemeToggle";
 
-// Stepper Components
+// Stepper Components (StepperCatto is the recommended flagship)
 export {
+  StepperCatto,
   ProgressStepperCatto,
   DetailedStepperCatto,
 } from "./components/Stepper";
 export type {
+  StepperCattoProps,
+  StepItemCatto,
+  StepStatus,
+  StepperSize,
+  StepperOrientation,
   ProgressStepperCattoProps,
   StepConfig,
   DetailedStepperCattoProps,
