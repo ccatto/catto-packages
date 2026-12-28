@@ -5,6 +5,19 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.26.0] - 2026-12-27
+
+### Added
+
+- **`InputCatto` `selectOnFocus` prop (defaults to `true` for `type="number"`).** On focus
+  the field's contents are selected so the first keystroke replaces the value - e.g. a score
+  box prefilled with `0` becomes `4` when you type `4`, instead of `40`/`04`/`011`. The
+  selection is deferred (rAF) so a focusing mouse click doesn't clear it and so Tab-focus
+  works; after the initial select you can still click to place a caret for mid-number edits.
+  Non-number inputs default to `false` (unchanged); any input can opt in/out via the prop.
+- **`QuantitySelectorCatto` input now selects on focus** too, so typing replaces the quantity
+  (e.g. `1` -> `4`, not `14`).
+
 ## [1.25.0] - 2026-12-27
 
 ### Added
