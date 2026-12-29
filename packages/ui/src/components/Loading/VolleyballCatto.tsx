@@ -1,5 +1,5 @@
 // @ccatto/ui - VolleyballCatto
-// White volleyball with curved panel seams, inline SVG.
+// White volleyball with the classic 3-fold pinwheel seam pattern, inline SVG.
 "use client";
 
 import React, { useId } from "react";
@@ -10,6 +10,9 @@ export interface VolleyballCattoProps {
   /** Accessible <title> (omit when a parent provides the label). */
   title?: string;
 }
+
+// One crescent seam; rotated 120/240 deg about the center it forms the swirl.
+const SEAM = "M16 9 C 35 22, 35 42, 16 55";
 
 /**
  * VolleyballCatto - the volleyball loader emblem. Wrap with `animate-spin` to spin.
@@ -43,23 +46,21 @@ const VolleyballCatto: React.FC<VolleyballCattoProps> = ({ className, title }) =
         cy="32"
         r="30"
         fill={`url(#${gradId})`}
-        stroke="#94A3B8"
-        strokeWidth="1"
+        stroke="#475569"
+        strokeWidth="1.5"
       />
 
-      {/* Curved panel seams (clipped to the ball). */}
+      {/* Three crescent seams rotated 120 deg apart -> the volleyball pinwheel. */}
       <g
         clipPath={`url(#${clipId})`}
         fill="none"
-        stroke="#64748B"
-        strokeWidth="2.2"
+        stroke="#334155"
+        strokeWidth="2.6"
         strokeLinecap="round"
       >
-        <path d="M32 2 C 23 18, 23 30, 14 40 C 9 45, 7 52, 8 60" />
-        <path d="M32 2 C 41 18, 41 30, 50 40 C 55 45, 57 52, 56 60" />
-        <path d="M2 30 C 20 38, 44 38, 62 30" />
-        <path d="M32 10 C 28 26, 28 40, 24 58" />
-        <path d="M32 10 C 36 26, 36 40, 40 58" />
+        <path d={SEAM} />
+        <path d={SEAM} transform="rotate(120 32 32)" />
+        <path d={SEAM} transform="rotate(240 32 32)" />
       </g>
 
       <ellipse
