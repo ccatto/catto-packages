@@ -158,6 +158,17 @@ export { default as InlineLoadingCatto } from "./components/Loading/InlineLoadin
 export type { InlineLoadingCattoProps } from "./components/Loading/InlineLoadingCatto";
 export { default as PickleballBallCatto } from "./components/Loading/PickleballBallCatto";
 export type { PickleballBallCattoProps } from "./components/Loading/PickleballBallCatto";
+export { default as TennisBallCatto } from "./components/Loading/TennisBallCatto";
+export type { TennisBallCattoProps } from "./components/Loading/TennisBallCatto";
+export { default as SoccerBallCatto } from "./components/Loading/SoccerBallCatto";
+export type { SoccerBallCattoProps } from "./components/Loading/SoccerBallCatto";
+export { default as BaseballCatto } from "./components/Loading/BaseballCatto";
+export type { BaseballCattoProps } from "./components/Loading/BaseballCatto";
+export { default as VolleyballCatto } from "./components/Loading/VolleyballCatto";
+export type { VolleyballCattoProps } from "./components/Loading/VolleyballCatto";
+export { default as HockeyPuckCatto } from "./components/Loading/HockeyPuckCatto";
+export type { HockeyPuckCattoProps } from "./components/Loading/HockeyPuckCatto";
+export type { LoaderVariant } from "./components/Loading/sportBall";
 
 // Table Components
 export {

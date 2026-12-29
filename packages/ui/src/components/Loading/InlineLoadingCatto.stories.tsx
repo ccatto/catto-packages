@@ -40,6 +40,29 @@ export const PickleballSizes: Story = {
   ),
 };
 
+export const SportBalls: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-end gap-8">
+      {(
+        [
+          "pickleball",
+          "tennis",
+          "soccer",
+          "baseball",
+          "softball",
+          "volleyball",
+          "hockey",
+        ] as const
+      ).map((v) => (
+        <div key={v} className="flex flex-col items-center gap-2">
+          <InlineLoadingCatto variant={v} size="lg" padding="none" />
+          <span className="text-xs text-gray-500 dark:text-gray-400">{v}</span>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
 export const PickleballInButton: Story = {
   render: () => (
     <button
