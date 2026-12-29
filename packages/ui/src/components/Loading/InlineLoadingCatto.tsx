@@ -2,7 +2,7 @@
 "use client";
 
 import React from "react";
-import PickleballBallCatto from "./PickleballBallCatto";
+import { SportBall, type LoaderVariant } from "./sportBall";
 
 export interface InlineLoadingCattoProps {
   /** Optional message to display next to the spinner */
@@ -16,10 +16,12 @@ export interface InlineLoadingCattoProps {
   /** Show Rz logo inside the spinner (requires size lg) */
   showLogo?: boolean;
   /**
-   * Loader style. `"spinner"` (default) is the orange ring; `"pickleball"` is a
-   * spinning neon-green pickleball (screen-reader announced; reduced-motion safe).
+   * Loader style. `"spinner"` (default) is the orange ring; the sport variants
+   * (`"pickleball"`, `"tennis"`, `"soccer"`, `"baseball"`, `"softball"`,
+   * `"volleyball"`, `"hockey"`) spin a sport ball/puck. All are screen-reader
+   * announced and reduced-motion safe.
    */
-  variant?: "spinner" | "pickleball";
+  variant?: LoaderVariant;
 }
 
 /**
@@ -107,9 +109,9 @@ const InlineLoadingCatto: React.FC<InlineLoadingCattoProps> = ({
   const layoutClasses =
     layout === "horizontal" ? "flex-row space-x-3" : "flex-col space-y-3";
 
-  // Pickleball variant: a spinning neon-green ball. Announced to screen readers
-  // and reduced-motion safe (gentle fade instead of spin).
-  if (variant === "pickleball") {
+  // Sport-ball variants: a spinning ball/puck. Announced to screen readers and
+  // reduced-motion safe (gentle fade instead of spin).
+  if (variant !== "spinner") {
     return (
       <div
         role="status"
@@ -119,7 +121,7 @@ const InlineLoadingCatto: React.FC<InlineLoadingCattoProps> = ({
         <div
           className={`${sizeClasses[effectiveSize]} animate-spin motion-reduce:animate-none motion-reduce:[animation:pulse_2s_ease-in-out_infinite]`}
         >
-          <PickleballBallCatto className="h-full w-full" />
+          <SportBall variant={variant} />
         </div>
         {message ? (
           <p className="text-theme-text-muted">{message}</p>

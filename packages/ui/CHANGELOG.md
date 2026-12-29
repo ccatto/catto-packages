@@ -5,6 +5,19 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.30.0] - 2026-12-28
+
+### Added
+
+- **More sport-ball loader variants.** `InlineLoadingCatto` / `PageLoadingCatto` `variant`
+  now accepts `"tennis"`, `"soccer"`, `"baseball"`, `"softball"`, `"volleyball"`, and
+  `"hockey"` (joining `"pickleball"`), each a spinning inline-SVG emblem — no image files,
+  no deps. All share the pickleball variant's behavior (screen-reader `role="status"`,
+  reduced-motion fade, `sm`/`md`/`lg` sizes, no layout shift). Default `"spinner"` unchanged.
+- New standalone emblems (also exported): `TennisBallCatto`, `SoccerBallCatto`,
+  `BaseballCatto` (`tone="white"` = baseball, `tone="yellow"` = softball), `VolleyballCatto`,
+  `HockeyPuckCatto`. Plus the `LoaderVariant` type.
+
 ## [1.29.0] - 2026-12-28
 
 ### Added
