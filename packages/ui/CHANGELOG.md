@@ -5,6 +5,21 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.29.0] - 2026-12-28
+
+### Added
+
+- **Pickleball loader variant.** `InlineLoadingCatto` and `PageLoadingCatto` gain a
+  `variant` prop (`"spinner"` default = unchanged; `"pickleball"` = a spinning neon-green
+  pickleball). Drawn as inline SVG (new `PickleballBallCatto`, also exported) — no image
+  files, no new deps. Sizes reuse the existing `sm`/`md`/`lg`; optional `message` label.
+  - **Accessible:** the pickleball variant wraps in `role="status"` + `aria-live="polite"`
+    with the `message` (or a visually-hidden "Loading") as the accessible name.
+  - **Reduced-motion safe:** respects `prefers-reduced-motion` — a gentle fade instead of
+    the spin.
+  - Fixed sizing (no layout shift); works in buttons (`size="sm" padding="none"`), cards,
+    and full-page states. Existing loaders are unchanged (nothing replaced).
+
 ## [1.28.0] - 2026-12-28
 
 ### Added

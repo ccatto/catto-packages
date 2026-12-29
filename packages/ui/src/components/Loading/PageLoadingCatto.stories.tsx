@@ -49,3 +49,18 @@ export const FullHeight: Story = {
     ),
   ],
 };
+
+export const Pickleball: Story = {
+  args: {
+    variant: "pickleball",
+    minHeight: "full",
+    message: "Loading tournament...",
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ height: "600px", position: "relative" }}>
+        <Story />
+      </div>
+    ),
+  ],
+};

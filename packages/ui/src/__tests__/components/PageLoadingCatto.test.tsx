@@ -135,4 +135,27 @@ describe("PageLoadingCatto", () => {
       expect(textCenter).toBeInTheDocument();
     });
   });
+
+  describe("pickleball variant", () => {
+    it("renders the pickleball ball with a status role", () => {
+      const { container } = render(<PageLoadingCatto variant="pickleball" />);
+      expect(container.querySelectorAll("circle").length).toBeGreaterThanOrEqual(
+        7
+      );
+      expect(container.querySelector("path")).not.toBeInTheDocument();
+      expect(screen.getByRole("status")).toBeInTheDocument();
+    });
+
+    it("keeps the orange spinner by default", () => {
+      const { container } = render(<PageLoadingCatto />);
+      expect(container.querySelector("path")).toBeInTheDocument();
+    });
+
+    it("shows a message / falls back to an SR label", () => {
+      const { rerender } = render(<PageLoadingCatto variant="pickleball" />);
+      expect(screen.getByText("Loading")).toBeInTheDocument();
+      rerender(<PageLoadingCatto variant="pickleball" message="Please wait" />);
+      expect(screen.getByText("Please wait")).toBeInTheDocument();
+    });
+  });
 });

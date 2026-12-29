@@ -156,6 +156,8 @@ export { default as PageLoadingCatto } from "./components/Loading/PageLoadingCat
 export type { PageLoadingCattoProps } from "./components/Loading/PageLoadingCatto";
 export { default as InlineLoadingCatto } from "./components/Loading/InlineLoadingCatto";
 export type { InlineLoadingCattoProps } from "./components/Loading/InlineLoadingCatto";
+export { default as PickleballBallCatto } from "./components/Loading/PickleballBallCatto";
+export type { PickleballBallCattoProps } from "./components/Loading/PickleballBallCatto";
 
 // Table Components
 export {
