@@ -1,5 +1,6 @@
 // @ccatto/ui - SoccerBallCatto
-// White soccer ball with a central black pentagon + radiating seams, inline SVG.
+// White soccer ball with the classic truncated-icosahedron pattern (a central
+// black pentagon, five outer black pentagons, and connecting seams), inline SVG.
 "use client";
 
 import React, { useId } from "react";
@@ -11,12 +12,36 @@ export interface SoccerBallCattoProps {
   title?: string;
 }
 
+const RAD = Math.PI / 180;
+
+/** Points string for a regular pentagon, first vertex at (-90 + rotDeg). */
+const pentagon = (cx: number, cy: number, r: number, rotDeg: number): string => {
+  const pts: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    const a = (-90 + rotDeg + i * 72) * RAD;
+    pts.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
+  }
+  return pts.join(" ");
+};
+
+// Central pentagon points up; the five outer pentagons sit along its edge
+// directions (offset 36 deg) near the rim, each pointing outward.
+const OUTER_ANGLES = [-54, 18, 90, 162, 234];
+// Seams run from the central pentagon's vertices (between the outer pentagons).
+const SEAM_ANGLES = [-90, -18, 54, 126, 198];
+
 /**
  * SoccerBallCatto - the soccer-ball loader emblem. Wrap with `animate-spin` to spin.
  */
 const SoccerBallCatto: React.FC<SoccerBallCattoProps> = ({ className, title }) => {
   const uid = useId().replace(/:/g, "");
   const gradId = `soccer-${uid}`;
+
+  const outer = OUTER_ANGLES.map((a) => {
+    const cx = 32 + 20 * Math.cos(a * RAD);
+    const cy = 32 + 20 * Math.sin(a * RAD);
+    return pentagon(cx, cy, 7.2, a + 90); // a vertex points radially outward
+  });
 
   return (
     <svg
@@ -43,28 +68,25 @@ const SoccerBallCatto: React.FC<SoccerBallCattoProps> = ({ className, title }) =
         strokeWidth="1"
       />
 
-      {/* Seams from each central-pentagon vertex out to the rim. */}
-      <g stroke="#334155" strokeWidth="2.5" strokeLinecap="round">
-        <line x1="32" y1="23" x2="32" y2="6" />
-        <line x1="40.56" y1="29.22" x2="56.7" y2="24" />
-        <line x1="37.29" y1="39.28" x2="47.3" y2="53" />
-        <line x1="26.71" y1="39.28" x2="16.7" y2="53" />
-        <line x1="23.44" y1="29.22" x2="7.3" y2="24" />
+      {/* Seams between the white hexagons. */}
+      <g stroke="#475569" strokeWidth="1.5" strokeLinecap="round">
+        {SEAM_ANGLES.map((v, i) => (
+          <line
+            key={i}
+            x1={(32 + 9 * Math.cos(v * RAD)).toFixed(2)}
+            y1={(32 + 9 * Math.sin(v * RAD)).toFixed(2)}
+            x2={(32 + 29 * Math.cos(v * RAD)).toFixed(2)}
+            y2={(32 + 29 * Math.sin(v * RAD)).toFixed(2)}
+          />
+        ))}
       </g>
 
-      {/* Central black pentagon. */}
-      <polygon
-        points="32,23 40.56,29.22 37.29,39.28 26.71,39.28 23.44,29.22"
-        fill="#1E293B"
-      />
-
-      {/* Hint of the adjacent black patches at the rim. */}
+      {/* Black pentagons: center + five around the rim. */}
       <g fill="#1E293B">
-        <circle cx="32" cy="7" r="2.6" />
-        <circle cx="56.3" cy="23.5" r="2.6" />
-        <circle cx="47" cy="52.5" r="2.6" />
-        <circle cx="17" cy="52.5" r="2.6" />
-        <circle cx="7.7" cy="23.5" r="2.6" />
+        <polygon points={pentagon(32, 32, 9, 0)} />
+        {outer.map((pts, i) => (
+          <polygon key={i} points={pts} />
+        ))}
       </g>
 
       <ellipse
@@ -73,7 +95,7 @@ const SoccerBallCatto: React.FC<SoccerBallCattoProps> = ({ className, title }) =
         rx="8"
         ry="5.5"
         fill="#FFFFFF"
-        opacity="0.5"
+        opacity="0.45"
         transform="rotate(-35 23 21)"
       />
     </svg>
