@@ -156,4 +156,47 @@ describe("InlineLoadingCatto", () => {
       expect(wrapper.className).toContain("justify-center");
     });
   });
+
+  describe("pickleball variant", () => {
+    it("renders the pickleball ball (not the orange spinner path)", () => {
+      const { container } = render(
+        <InlineLoadingCatto variant="pickleball" />
+      );
+      // The ball has a ring of holes (circles); the orange spinner is a single <path>.
+      expect(container.querySelectorAll("circle").length).toBeGreaterThanOrEqual(
+        7
+      );
+      expect(container.querySelector("path")).not.toBeInTheDocument();
+    });
+
+    it("keeps the orange spinner by default", () => {
+      const { container } = render(<InlineLoadingCatto />);
+      expect(container.querySelector("path")).toBeInTheDocument();
+    });
+
+    it("announces loading to screen readers", () => {
+      render(<InlineLoadingCatto variant="pickleball" />);
+      const status = screen.getByRole("status");
+      expect(status).toHaveAttribute("aria-live", "polite");
+      // Default SR label when no message.
+      expect(screen.getByText("Loading")).toBeInTheDocument();
+    });
+
+    it("shows the message when provided", () => {
+      render(
+        <InlineLoadingCatto variant="pickleball" message="Loading teams..." />
+      );
+      expect(screen.getByText("Loading teams...")).toBeInTheDocument();
+    });
+
+    it("spins but is reduced-motion safe", () => {
+      const { container } = render(
+        <InlineLoadingCatto variant="pickleball" size="lg" />
+      );
+      const spinner = container.querySelector(".animate-spin") as HTMLElement;
+      expect(spinner).toBeInTheDocument();
+      expect(spinner.className).toContain("motion-reduce:animate-none");
+      expect(spinner.className).toContain("h-12"); // lg size map
+    });
+  });
 });

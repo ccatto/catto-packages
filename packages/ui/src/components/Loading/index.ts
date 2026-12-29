@@ -9,3 +9,6 @@ export type { PageLoadingCattoProps } from "./PageLoadingCatto";
 
 export { default as InlineLoadingCatto } from "./InlineLoadingCatto";
 export type { InlineLoadingCattoProps } from "./InlineLoadingCatto";
+
+export { default as PickleballBallCatto } from "./PickleballBallCatto";
+export type { PickleballBallCattoProps } from "./PickleballBallCatto";

@@ -2,6 +2,7 @@
 "use client";
 
 import React from "react";
+import PickleballBallCatto from "./PickleballBallCatto";
 
 export interface PageLoadingCattoProps {
   /** Optional message to display below the spinner */
@@ -10,6 +11,11 @@ export interface PageLoadingCattoProps {
   minHeight?: "screen" | "full" | "auto";
   /** Show Rz logo inside the spinner */
   showLogo?: boolean;
+  /**
+   * Loader style. `"spinner"` (default) is the orange ring; `"pickleball"` is a
+   * spinning neon-green pickleball (screen-reader announced; reduced-motion safe).
+   */
+  variant?: "spinner" | "pickleball";
 }
 
 /**
@@ -80,6 +86,7 @@ const PageLoadingCatto: React.FC<PageLoadingCattoProps> = ({
   message,
   minHeight = "screen",
   showLogo = false,
+  variant = "spinner",
 }) => {
   const heightClass =
     minHeight === "screen"
@@ -94,6 +101,28 @@ const PageLoadingCatto: React.FC<PageLoadingCattoProps> = ({
   // Size: larger when showing logo to accommodate it clearly
   const spinnerSize = showLogo ? "h-24 w-24" : "h-16 w-16";
   const logoSize = 56; // Inner logo slightly smaller than container
+
+  // Pickleball variant: a spinning neon-green ball, SR-announced + reduced-motion safe.
+  if (variant === "pickleball") {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className={`flex ${heightClass} items-center justify-center ${bgClass}`}
+      >
+        <div className="text-center">
+          <div className="relative mx-auto mb-4 h-16 w-16 animate-spin motion-reduce:animate-none motion-reduce:[animation:pulse_2s_ease-in-out_infinite]">
+            <PickleballBallCatto className="h-full w-full" />
+          </div>
+          {message ? (
+            <p className="text-theme-text-muted">{message}</p>
+          ) : (
+            <span className="sr-only">Loading</span>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
