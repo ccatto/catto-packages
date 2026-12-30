@@ -88,8 +88,10 @@ describe("SelectCatto", () => {
       // Open dropdown
       fireEvent.pointerDown(screen.getByText("Select an option"));
 
-      // Select option
-      fireEvent.pointerDown(screen.getByRole("option", { name: "Option 1" }));
+      // Select option (pointerup commits; pointerdown only arms it)
+      const opt = screen.getByRole("option", { name: "Option 1" });
+      fireEvent.pointerDown(opt);
+      fireEvent.pointerUp(opt);
 
       expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     });
@@ -105,8 +107,10 @@ describe("SelectCatto", () => {
       // Open dropdown
       fireEvent.pointerDown(screen.getByText("Select an option"));
 
-      // Select option
-      fireEvent.pointerDown(screen.getByRole("option", { name: "Option 2" }));
+      // Select option (pointerup commits; pointerdown only arms it)
+      const opt = screen.getByRole("option", { name: "Option 2" });
+      fireEvent.pointerDown(opt);
+      fireEvent.pointerUp(opt);
 
       expect(handleChange).toHaveBeenCalledTimes(1);
       expect(handleChange).toHaveBeenCalledWith("option2");
@@ -640,10 +644,10 @@ describe("SelectCatto", () => {
   });
 
   describe("touch / pointer (drawer-safe)", () => {
-    // In a vaul drawer / overflow-scroll container the parent's touch gesture can
-    // swallow the click before it is synthesized, so SelectCatto opens and selects
-    // on pointerdown (fires for touch + pen + mouse).
-    it("opens and selects an option via pointerDown (touch)", () => {
+    // Trigger opens on pointerdown (works on touch in a drawer where a click can be
+    // swallowed); an option commits on pointerUP so mouse clicks always work and a
+    // touch *swipe* can scroll the list instead of selecting.
+    it("opens and selects an option by tap (touch, no move)", () => {
       const onChange = vi.fn();
       render(<SelectCatto options={mockOptions} value="" onChange={onChange} />);
 
@@ -652,21 +656,41 @@ describe("SelectCatto", () => {
       });
       expect(screen.getByRole("listbox")).toBeInTheDocument();
 
-      fireEvent.pointerDown(screen.getByRole("option", { name: "Option 3" }), {
-        pointerType: "touch",
-      });
+      const opt = screen.getByRole("option", { name: "Option 3" });
+      fireEvent.pointerDown(opt, { pointerType: "touch", clientX: 10, clientY: 10 });
+      fireEvent.pointerUp(opt, { pointerType: "touch", clientX: 10, clientY: 10 });
       expect(onChange).toHaveBeenCalledWith("option3");
       expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     });
 
-    it("a trailing click after a pointerdown-select does not reopen the menu", () => {
-      render(<SelectCatto options={mockOptions} value="" onChange={vi.fn()} />);
+    it("mouse click selects an option", () => {
+      const onChange = vi.fn();
+      render(<SelectCatto options={mockOptions} value="" onChange={onChange} />);
       fireEvent.pointerDown(screen.getByText("Select an option"));
-      fireEvent.pointerDown(screen.getByRole("option", { name: "Option 1" }));
+      const opt = screen.getByRole("option", { name: "Option 1" });
+      fireEvent.pointerDown(opt, { pointerType: "mouse" });
+      fireEvent.pointerUp(opt, { pointerType: "mouse" });
+      expect(onChange).toHaveBeenCalledWith("option1");
       expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-      // The trigger has no onClick, so a synthetic click cannot re-toggle it open.
-      fireEvent.click(screen.getByRole("combobox"));
-      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    });
+
+    it("a touch swipe (move > 8px) scrolls instead of selecting", () => {
+      const onChange = vi.fn();
+      render(<SelectCatto options={mockOptions} value="" onChange={onChange} />);
+      fireEvent.pointerDown(screen.getByText("Select an option"), {
+        pointerType: "touch",
+      });
+      const opt = screen.getByRole("option", { name: "Option 2" });
+      fireEvent.pointerDown(opt, { pointerType: "touch", clientX: 20, clientY: 20 });
+      fireEvent.pointerMove(opt, { pointerType: "touch", clientX: 20, clientY: 60 });
+      fireEvent.pointerUp(opt, { pointerType: "touch", clientX: 20, clientY: 60 });
+      expect(onChange).not.toHaveBeenCalled();
+      // A mouse move does NOT block selection (guard is touch-only).
+      const opt2 = screen.getByRole("option", { name: "Option 2" });
+      fireEvent.pointerDown(opt2, { pointerType: "mouse", clientX: 20, clientY: 20 });
+      fireEvent.pointerMove(opt2, { pointerType: "mouse", clientX: 20, clientY: 60 });
+      fireEvent.pointerUp(opt2, { pointerType: "mouse", clientX: 20, clientY: 60 });
+      expect(onChange).toHaveBeenCalledWith("option2");
     });
   });
 });

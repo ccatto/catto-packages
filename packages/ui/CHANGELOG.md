@@ -5,6 +5,18 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.30.2] - 2026-12-29
+
+### Fixed
+
+- **`SelectCatto` options now commit on pointer-UP with a touch-only swipe guard** — mouse
+  and keyboard always select, and on **touch** a swipe (>8px) scrolls the list instead of
+  selecting. Previously options committed on `pointerdown` with `preventDefault`, which both
+  (a) blocked touch scrolling of a long list inside a modal/drawer, and (b) is the pattern a
+  downstream fork mis-scoped into a mouse-click regression. The new model keeps tap-to-select
+  on touch (including inside drawers), restores list swipe-scroll, and never drops a mouse
+  click. No API change.
+
 ## [1.30.1] - 2026-12-28
 
 ### Changed
