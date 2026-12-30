@@ -5,6 +5,22 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.31.0] - 2026-12-30
+
+### Added
+
+- **`MellowModalCatto` now keeps its title/field/buttons above the iOS on-screen
+  keyboard.** The modal centers vertically and `vh`/`dvh` do not shrink when the iOS
+  keyboard opens, so a focused field near the bottom of a form (and the Cancel/Submit
+  buttons) could be hidden behind the keyboard. A new `useVisualViewport()` hook reads
+  `window.visualViewport`; when the keyboard is open it anchors the overlay to the top of
+  the visible viewport (`items-start` + inline `top`/`height`) and caps the panel height
+  so its body scrolls. Fully **additive and gated** on `keyboardActive`, so desktop and
+  keyboard-closed layout are byte-for-byte unchanged. SSR-safe (the hook no-ops when
+  `window`/`visualViewport` is absent). Ports the one fix the rleaguez `@catto/ui` fork
+  carried that the published package lacked. (Device-only behavior; covered by unit tests
+  that mock `visualViewport`.)
+
 ## [1.30.6] - 2026-12-30
 
 ### Fixed

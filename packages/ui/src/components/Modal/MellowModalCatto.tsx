@@ -157,6 +157,48 @@ const LoadingFallback: React.FC<{ theme: MellowModalThemeType }> = () => {
   );
 };
 
+/**
+ * Tracks the iOS visual viewport (which shrinks when the on-screen keyboard
+ * opens, unlike vh/dvh). Returns the visible height, its top offset, and whether
+ * the keyboard is likely open, so a modal can anchor into the visible area above
+ * the keyboard instead of being hidden behind it. SSR-safe: no-ops (returns the
+ * zeroed state) when there is no window or no visualViewport support.
+ */
+function useVisualViewport(): {
+  height: number;
+  offsetTop: number;
+  keyboardOpen: boolean;
+} {
+  const [state, setState] = useState({
+    height: 0,
+    offsetTop: 0,
+    keyboardOpen: false,
+  });
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.visualViewport) {
+      return;
+    }
+    const vv = window.visualViewport;
+    const update = () => {
+      setState({
+        height: vv.height,
+        offsetTop: vv.offsetTop,
+        // A >120px gap between layout and visual viewport means the keyboard
+        // (or other browser UI chrome) is taking space.
+        keyboardOpen: window.innerHeight - vv.height > 120,
+      });
+    };
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+    };
+  }, []);
+  return state;
+}
+
 interface IMellowModalContentCattoProps {
   title?: string | React.ReactNode;
   children: React.ReactNode;
@@ -296,6 +338,11 @@ const MellowModalCatto: React.FC<MellowModalCattoProps> = ({
   const [shouldRender, setShouldRender] = useState(isOpen);
   const [isAnimating, setIsAnimating] = useState(false);
   const [mounted, setMounted] = useState(false);
+  // iOS keyboard handling: when the software keyboard is up, anchor the overlay
+  // into the visible viewport and cap the panel height so title/field/buttons
+  // stay above the keyboard. Inert on desktop + keyboard-closed (keyboardActive
+  // is false), so that layout is unchanged.
+  const viewport = useVisualViewport();
 
   // Track client-side mount so the portal only targets document.body on the
   // client (SSR-safe: document is undefined during server render).
@@ -404,11 +451,33 @@ const MellowModalCatto: React.FC<MellowModalCattoProps> = ({
     bottom: "items-end pb-16",
   };
 
+  // iOS keyboard: only when the keyboard is actually taking space. Everything
+  // below is identical to the previous output when this is false.
+  const keyboardActive = viewport.keyboardOpen && viewport.height > 0;
+
+  // Anchor near the top of the visible area instead of the configured position,
+  // so the top of the panel (title) is reachable above the keyboard.
+  const outerLayout = keyboardActive ? "items-start" : positionClasses[position];
+
+  // Pin the overlay to the visible-viewport rect (vh/dvh do not shrink for the
+  // iOS keyboard, so fixed inset-0 would otherwise sit behind it).
+  const outerStyle: React.CSSProperties | undefined = keyboardActive
+    ? { top: viewport.offsetTop, height: viewport.height, bottom: "auto" }
+    : undefined;
+
+  // Cap the panel to the area above the keyboard; its inner wrapper already
+  // scrolls (min-h-0 flex-1 overflow-y-auto). Inline maxHeight overrides the
+  // Tailwind max-h-* class only while the keyboard is open.
+  const panelStyle: React.CSSProperties | undefined = keyboardActive
+    ? { maxHeight: viewport.height - 24 }
+    : undefined;
+
   const overlay = (
     <div
       className={`fixed inset-0 z-50 flex justify-center p-4 transition-all duration-300 ${
-        positionClasses[position]
+        outerLayout
       } ${isAnimating ? "opacity-100" : "opacity-0"}`}
+      style={outerStyle}
       onMouseDown={handleOverlayMouseDown}
       onMouseUp={handleOverlayMouseUp}
     >
@@ -436,6 +505,7 @@ const MellowModalCatto: React.FC<MellowModalCattoProps> = ({
         } scale-95 opacity-0 ${
           size === "full" ? "max-h-[95vh]" : "max-h-[85vh]"
         } overflow-hidden ${theme === "midnightEmber" ? "surface-fixed-dark" : ""} ${className}`}
+        style={panelStyle}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? "modal-title" : undefined}
