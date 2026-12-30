@@ -5,6 +5,20 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.30.5] - 2026-12-30
+
+### Fixed
+
+- **`StepperCatto` connector line now sits centered on the circles in every consumer
+  build.** The horizontal connector offset was an arbitrary Tailwind class
+  (`mt-[11px]`/`mt-[15px]`/`mt-[19px]`) that is only generated if the app's Tailwind build
+  scans our `dist`. In consumers that don't, the class was absent, so the connector got no
+  top margin and rode high across the top of the circles (visible on the rleaguez season
+  stepper). The offset is now applied as an inline `style={{ marginTop }}`, so it is
+  build-independent and always centers the line on the step circles. Also swapped the two
+  remaining arbitrary `text-[11px]` sizes (sm circle number + sm label) for the standard
+  `text-xs` to avoid the same missing-class pitfall. No API change.
+
 ## [1.30.4] - 2026-12-29
 
 ### Fixed

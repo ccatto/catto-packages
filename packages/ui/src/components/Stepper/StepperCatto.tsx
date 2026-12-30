@@ -50,7 +50,7 @@ export interface StepperCattoProps {
 }
 
 const circleSize: Record<StepperSize, string> = {
-  sm: "h-6 w-6 text-[11px]",
+  sm: "h-6 w-6 text-xs",
   md: "h-8 w-8 text-sm",
   lg: "h-10 w-10 text-base",
 };
@@ -60,16 +60,18 @@ const iconSize: Record<StepperSize, string> = {
   lg: "h-5 w-5",
 };
 const labelSize: Record<StepperSize, string> = {
-  sm: "text-[11px]",
+  sm: "text-xs",
   md: "text-xs",
   lg: "text-sm",
 };
 // Drop the horizontal connector to the circle's vertical center (half the circle
 // height minus half the 2px line), so it sits across the circles, not the labels.
-const connectorMt: Record<StepperSize, string> = {
-  sm: "mt-[11px]", // h-6 (24px) center 12 - 1
-  md: "mt-[15px]", // h-8 (32px) center 16 - 1
-  lg: "mt-[19px]", // h-10 (40px) center 20 - 1
+// Applied as an inline style (not an arbitrary `mt-[Npx]` class) so the offset
+// survives in any consumer's Tailwind build, whether or not it scans our dist.
+const connectorMtPx: Record<StepperSize, number> = {
+  sm: 11, // h-6 (24px) center 12 - 1
+  md: 15, // h-8 (32px) center 16 - 1
+  lg: 19, // h-10 (40px) center 20 - 1
 };
 
 const circleColors: Record<StepStatus, string> = {
@@ -264,10 +266,11 @@ const StepperCatto: React.FC<StepperCattoProps> = ({
                 )}
                 {!isLast && (
                   <span
+                    // Vertically centered on the circle (not the circle+label cell)
+                    // via inline margin so it is build-independent in any consumer.
+                    style={{ marginTop: connectorMtPx[size] }}
                     className={cn(
                       "mx-0.5 h-0.5 w-6 rounded",
-                      // Vertically centered on the circle (not the circle+label cell).
-                      connectorMt[size],
                       // The connector is "done" when the NEXT step is reached.
                       index < currentStep
                         ? "bg-green-500"
