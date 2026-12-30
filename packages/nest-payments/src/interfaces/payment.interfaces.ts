@@ -21,5 +21,22 @@ export interface CheckoutSessionResult {
   url: string;
 }
 
+export interface CreateSubscriptionCheckoutParams {
+  priceId: string;
+  customerId?: string;
+  customerEmail?: string;
+  successUrl: string;
+  cancelUrl: string;
+  metadata?: Record<string, string>;
+}
+
+export interface CreateStripePriceParams {
+  unitAmountCents: number;
+  currency: string;
+  interval: 'month' | 'quarter' | 'year';
+  productName: string;
+  metadata?: Record<string, string>;
+}
+
 // Re-export Stripe types consumers might need
 export type { Stripe };
