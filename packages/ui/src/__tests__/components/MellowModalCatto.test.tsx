@@ -1,5 +1,5 @@
 // @ccatto/ui - MellowModalCatto Tests
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import MellowModalCatto from "../../components/Modal/MellowModalCatto";
 import SearchableSelectCatto from "../../components/SearchableSelect/SearchableSelectCatto";
 import { fireEvent, render, screen } from "../test-utils";
@@ -565,6 +565,76 @@ describe("MellowModalCatto", () => {
       expect(handleClose).not.toHaveBeenCalled();
       // The modal is still open.
       expect(screen.getByRole("dialog")).toBeInTheDocument();
+    });
+  });
+
+  describe("iOS keyboard handling (visualViewport)", () => {
+    const setVisualViewport = (
+      vv: { height: number; offsetTop: number } | null
+    ) => {
+      Object.defineProperty(window, "visualViewport", {
+        configurable: true,
+        writable: true,
+        value: vv
+          ? {
+              height: vv.height,
+              offsetTop: vv.offsetTop,
+              addEventListener: vi.fn(),
+              removeEventListener: vi.fn(),
+            }
+          : undefined,
+      });
+    };
+
+    afterEach(() => {
+      setVisualViewport(null);
+    });
+
+    it("is inert when there is no visualViewport (SSR-safe / unsupported): no inline overlay or panel sizing", () => {
+      setVisualViewport(null);
+      render(
+        <MellowModalCatto isOpen onClose={vi.fn()} title="Edit">
+          Body
+        </MellowModalCatto>
+      );
+      const panel = screen.getByRole("dialog");
+      const overlay = panel.parentElement as HTMLElement;
+      // Keyboard-closed layout is unchanged: no inline height/top/maxHeight.
+      expect(panel.style.maxHeight).toBe("");
+      expect(overlay.style.height).toBe("");
+      expect(overlay.style.top).toBe("");
+    });
+
+    it("does nothing when the gap is small (keyboard closed, just browser chrome)", () => {
+      // 768 (jsdom innerHeight) - 700 = 68px gap, under the 120px threshold.
+      setVisualViewport({ height: 700, offsetTop: 0 });
+      render(
+        <MellowModalCatto isOpen onClose={vi.fn()} title="Edit">
+          Body
+        </MellowModalCatto>
+      );
+      const panel = screen.getByRole("dialog");
+      expect(panel.style.maxHeight).toBe("");
+    });
+
+    it("anchors the overlay and caps the panel when the keyboard is open", () => {
+      // 768 - 420 = 348px gap (> 120) => keyboard considered open.
+      setVisualViewport({ height: 420, offsetTop: 10 });
+      render(
+        <MellowModalCatto isOpen onClose={vi.fn()} title="Edit">
+          Body
+        </MellowModalCatto>
+      );
+      const panel = screen.getByRole("dialog");
+      const overlay = panel.parentElement as HTMLElement;
+      // Overlay pinned to the visible viewport rect.
+      expect(overlay.style.top).toBe("10px");
+      expect(overlay.style.height).toBe("420px");
+      expect(overlay.style.bottom).toBe("auto");
+      // Overlay anchors to the top (items-start) instead of center.
+      expect(overlay.className).toContain("items-start");
+      // Panel capped to the area above the keyboard (height - 24).
+      expect(panel.style.maxHeight).toBe("396px");
     });
   });
 });
