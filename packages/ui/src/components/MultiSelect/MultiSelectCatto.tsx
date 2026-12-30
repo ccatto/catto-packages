@@ -348,6 +348,8 @@ const MultiSelectCatto = ({
         onPointerDown={(e) => {
           if (e.pointerType === "mouse") return;
           if (isOptionDisabled) return;
+          // Don't let the option's pointerdown bubble to a trigger/toggle.
+          e.stopPropagation();
           e.preventDefault();
           handleToggle(option.value);
         }}
