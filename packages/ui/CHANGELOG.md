@@ -5,6 +5,20 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.30.4] - 2026-12-29
+
+### Fixed
+
+- **Dropdown options no longer bubble their pointerdown to a trigger's toggle.** Confirms +
+  completes the fix for "clicking an option closes the menu without selecting" (option
+  `pointerdown` bubbling through the React tree to a trigger whose toggle is on
+  `onPointerDown`, removing the listbox before `pointerup`/`onChange`). `SelectCatto` and
+  `SearchableSelectCatto` already `stopPropagation` on the option's `pointerdown` and commit
+  on `pointerup` (shipped in 1.30.2 / 1.30.3); this adds the same `stopPropagation` to
+  `MultiSelectCatto`'s option pointerdown for parity. Selection still commits on pointerup
+  with a touch-only >8px move-guard, so desktop clicks always select and touch swipes still
+  scroll the list.
+
 ## [1.30.3] - 2026-12-29
 
 ### Fixed
