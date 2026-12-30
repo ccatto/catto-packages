@@ -42,11 +42,13 @@ export type MellowModalSizeType =
 export type MellowModalPosition = "center" | "top" | "bottom";
 
 const THEMES: Record<MellowModalThemeType, Theme> = {
-  // Primary - uses theme primary color
+  // Primary - uses theme primary color. Title uses the high-contrast text token
+  // (not text-theme-primary) so it is never primary-on-primary-subtle (e.g.
+  // blue-on-blue) — matching the danger/success/warning high-contrast pattern.
   primary: {
     background: "bg-theme-primary-subtle",
     border: "border-theme-primary",
-    title: "text-theme-primary",
+    title: "text-theme-text",
     content: "text-theme-text",
     closeButton: "hover:bg-theme-primary-subtle",
     overlay: "bg-black/20 dark:bg-black/40",
