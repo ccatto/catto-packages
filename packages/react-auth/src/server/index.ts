@@ -13,4 +13,22 @@ export type {
   CattoAuthServerConfig,
   CattoAuthSocialProvider,
   CattoAuthPhoneConfig,
+  CattoImpersonationConfig,
+  ImpersonationAuditRecord,
 } from '../types/config';
+export {
+  createPrismaImpersonationAudit,
+  deriveImpersonationContext,
+  buildImpersonationAdminPlugin,
+  runImpersonationBeforeGuards,
+  DEFAULT_IMPERSONATOR_ROLES,
+  DEFAULT_SESSION_DURATION_SECONDS,
+  DEFAULT_BLOCKED_PATHS,
+  IMPERSONATE_PATH,
+  STOP_IMPERSONATING_PATH,
+  IMPERSONATION_REASON_HEADER,
+  type ImpersonationContext,
+  type ImpersonationSessionLike,
+  type ImpersonationAuditDb,
+  type ImpersonationGuardDeps,
+} from './impersonation';

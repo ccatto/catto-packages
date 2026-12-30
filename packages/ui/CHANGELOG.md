@@ -5,6 +5,19 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.32.0] - 2026-12-30
+
+### Added
+
+- **`ImpersonationBannerCatto`** and **`ViewAsUserButtonCatto`** - presentational building
+  blocks for admin user impersonation (pair with `@ccatto/react-auth`'s impersonation support).
+  Props/callbacks only; no auth import.
+  - `ImpersonationBannerCatto` - a persistent "Viewing as {name}" bar with an Exit button,
+    shown on every page while impersonating. Fixed, full-width, safe-area aware (`offset` to
+    clear a header/bottom nav), `role="status"`, sits below modals (z-40) and above content.
+  - `ViewAsUserButtonCatto` - a "View as user" button with a confirm step and an optional (or
+    required) reason field; calls `onConfirm(reason?)` for an app admin user list.
+
 ## [1.31.0] - 2026-12-30
 
 ### Added

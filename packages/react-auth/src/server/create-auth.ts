@@ -33,6 +33,12 @@ import type {
   CattoAuthServerConfig,
   CattoAuthSocialProvider,
 } from '../types/config';
+import {
+  buildImpersonationAdminPlugin,
+  deriveImpersonationContext,
+  runImpersonationBeforeGuards,
+  type ImpersonationContext,
+} from './impersonation';
 
 // Default: 69 days (matches common long-lived session configs)
 const DEFAULT_TOKEN_EXPIRY_SECONDS = 69 * 24 * 60 * 60;
@@ -46,6 +52,12 @@ export interface CreateCattoAuthResult {
    * Call this instead of auth.api.getSession for full session data.
    */
   getEnrichedSession: (headers: Headers) => Promise<any | null>;
+  /**
+   * Get the current impersonation context: the effective user, whether this is
+   * an impersonated session, and the real admin's id. Use it to log both ids on
+   * writes. Returns a non-impersonating context when impersonation is disabled.
+   */
+  getImpersonationContext: (headers: Headers) => Promise<ImpersonationContext>;
 }
 
 export function createCattoAuth(
@@ -103,7 +115,18 @@ export function createCattoAuth(
       }),
     );
   }
+  // User impersonation (Better Auth admin plugin), when enabled. Must precede
+  // nextCookies() so its Set-Cookie headers are forwarded in server actions.
+  const impersonationCfg = config.impersonation;
+  if (impersonationCfg?.enabled) {
+    plugins.push(buildImpersonationAdminPlugin(impersonationCfg));
+  }
   plugins.push(nextCookies());
+
+  // Forward-declared so the before hook can resolve the live session via
+  // auth.api.getSession (the hook runs at request time, after auth is built).
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let authInstance: any;
 
   const auth = betterAuth({
     // Database
@@ -173,8 +196,25 @@ export function createCattoAuth(
 
     // Hooks
     hooks: {
-      // Before hooks: email normalization
+      // Before hooks: impersonation guards (server-enforced, un-bypassable) +
+      // email normalization.
       before: createAuthMiddleware(async (ctx) => {
+        if (impersonationCfg?.enabled) {
+          await runImpersonationBeforeGuards({
+            ctx,
+            config: impersonationCfg,
+            getSession: (headers) => authInstance.api.getSession({ headers }),
+            lookupUserRole: async (userId) => {
+              const target = (await config.database.user.findUnique({
+                where: { id: userId },
+                select: { role: true },
+              })) as { role?: string | null } | null;
+              return target?.role ?? null;
+            },
+            logger: config.logger,
+          });
+        }
+
         if (ctx.path === '/sign-up/email') {
           const body = ctx.body as { email?: string } | undefined;
           if (body?.email && typeof body.email === 'string') {
@@ -242,6 +282,21 @@ export function createCattoAuth(
     },
   });
 
+  // Bind the forward reference so the before hook can read the live session.
+  authInstance = auth;
+
+  // Current-actor context (who is really acting vs who they appear as).
+  async function getImpersonationContext(
+    headers: Headers,
+  ): Promise<ImpersonationContext> {
+    if (!impersonationCfg?.enabled) {
+      const base = await auth.api.getSession({ headers }).catch(() => null);
+      return deriveImpersonationContext(base ?? null);
+    }
+    const session = await auth.api.getSession({ headers }).catch(() => null);
+    return deriveImpersonationContext(session ?? null);
+  }
+
   // Enriched session factory
   async function getEnrichedSession(headers: Headers): Promise<any | null> {
     try {
@@ -270,5 +325,5 @@ export function createCattoAuth(
     }
   }
 
-  return { auth, getEnrichedSession };
+  return { auth, getEnrichedSession, getImpersonationContext };
 }

@@ -35,6 +35,65 @@ export interface CattoAuthPhoneConfig {
   otpExpiresInSeconds?: number;
 }
 
+/**
+ * One audit entry for an impersonation start or stop. Written by the audit
+ * callback that the app supplies (see `CattoImpersonationConfig.audit`).
+ */
+export interface ImpersonationAuditRecord {
+  /** 'start' when an admin begins impersonating, 'stop' when it ends. */
+  action: 'start' | 'stop';
+  /** The real admin's user id (the person acting). */
+  realAdminId: string;
+  /** The user being impersonated. */
+  targetUserId: string;
+  /** When it happened. */
+  at: Date;
+  /** Optional free-text reason supplied by the admin. */
+  reason?: string;
+}
+
+/**
+ * Reusable user-impersonation config (Better Auth `admin` plugin). OFF by
+ * default — only wired when `enabled` is true. All rules are enforced on the
+ * server (in Better Auth hooks), so calling the endpoints directly cannot skip
+ * them. See the package README for the Prisma fields to add
+ * (`Session.impersonatedBy` + a recommended `ImpersonationAudit` table).
+ */
+export interface CattoImpersonationConfig {
+  /** Master switch. Default: false. */
+  enabled?: boolean;
+  /**
+   * Roles allowed to impersonate (checked against `user.role`). Org-level roles
+   * live elsewhere and can never impersonate. Default:
+   * `['platform_admin', 'super_admin']`.
+   */
+  impersonatorRoles?: string[];
+  /** Impersonated-session lifetime in seconds. Default: 3600 (1 hour). */
+  sessionDurationSeconds?: number;
+  /**
+   * Whether an impersonator role may be impersonated. Default: false — every
+   * user can be impersonated EXCEPT other impersonator-role users.
+   */
+  allowImpersonatingAdmins?: boolean;
+  /**
+   * Extra Better Auth endpoint paths to block while impersonating, on top of
+   * the built-in account-safety set (email/password/sign-in-method/delete).
+   * Use for app-specific sensitive actions (e.g. payments). Matched by prefix.
+   */
+  blockedPathsWhileImpersonating?: string[];
+  /**
+   * Audit sink. Required when enabled. `onStart` is awaited BEFORE the
+   * impersonation commits — if it throws, the start is aborted (so a failed
+   * audit write can never produce an un-audited session). `onStop` is
+   * best-effort (logged on failure, never traps the admin). Use
+   * `createPrismaImpersonationAudit(db)` for the recommended table-backed sink.
+   */
+  audit: {
+    onStart: (record: ImpersonationAuditRecord) => Promise<void>;
+    onStop?: (record: ImpersonationAuditRecord) => Promise<void>;
+  };
+}
+
 /** Minimal database client interface — compatible with PrismaClient without version coupling */
 export interface CattoAuthDatabaseClient {
   user: {
@@ -78,6 +137,13 @@ export interface CattoAuthServerConfig {
    * is provided. The app owns the SMS transport (Telnyx, Twilio, etc.).
    */
   phoneAuth?: CattoAuthPhoneConfig;
+
+  /**
+   * Reusable user impersonation (Better Auth `admin` plugin). OFF by default.
+   * When enabled, only `impersonatorRoles` can impersonate; audit + account-
+   * safety blocks are enforced server-side. See `CattoImpersonationConfig`.
+   */
+  impersonation?: CattoImpersonationConfig;
 
   /** Session configuration */
   session?: {
