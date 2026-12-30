@@ -10,6 +10,9 @@ const mockPaymentIntentsUpdate = jest.fn();
 const mockCheckoutSessionsCreate = jest.fn();
 const mockCheckoutSessionsRetrieve = jest.fn();
 const mockPricesList = jest.fn();
+const mockPricesCreate = jest.fn();
+const mockCustomersCreate = jest.fn();
+const mockSubscriptionsUpdate = jest.fn();
 const mockConstructEvent = jest.fn();
 
 jest.mock('stripe', () => {
@@ -24,7 +27,9 @@ jest.mock('stripe', () => {
         retrieve: mockCheckoutSessionsRetrieve,
       },
     },
-    prices: { list: mockPricesList },
+    prices: { list: mockPricesList, create: mockPricesCreate },
+    customers: { create: mockCustomersCreate },
+    subscriptions: { update: mockSubscriptionsUpdate },
     webhooks: { constructEvent: mockConstructEvent },
   }));
   (MockStripe as any).errors = {
@@ -251,6 +256,154 @@ describe('CattoPaymentsService', () => {
       expect(() =>
         service.constructWebhookEvent(Buffer.from('{}'), 'sig'),
       ).toThrow(BadRequestException);
+    });
+  });
+
+  describe('createCustomer', () => {
+    it('creates a Stripe customer with email + metadata', async () => {
+      const service = await createService({ secretKey: 'sk_test_123' });
+      mockCustomersCreate.mockResolvedValue({ id: 'cus_123' });
+
+      const result = await service.createCustomer('a@b.com', { userId: '7' });
+
+      expect(mockCustomersCreate).toHaveBeenCalledWith({
+        email: 'a@b.com',
+        metadata: { userId: '7' },
+      });
+      expect(result).toEqual({ id: 'cus_123' });
+    });
+
+    it('defaults metadata to {} when omitted', async () => {
+      const service = await createService({ secretKey: 'sk_test_123' });
+      mockCustomersCreate.mockResolvedValue({ id: 'cus_123' });
+
+      await service.createCustomer('a@b.com');
+
+      expect(mockCustomersCreate).toHaveBeenCalledWith({
+        email: 'a@b.com',
+        metadata: {},
+      });
+    });
+  });
+
+  describe('createSubscriptionCheckout', () => {
+    it('uses customer when customerId is set', async () => {
+      const service = await createService({ secretKey: 'sk_test_123' });
+      mockCheckoutSessionsCreate.mockResolvedValue({
+        id: 'cs_1',
+        url: 'https://checkout.stripe.com/pay/cs_1',
+      });
+
+      const result = await service.createSubscriptionCheckout({
+        priceId: 'price_1',
+        customerId: 'cus_1',
+        successUrl: 's',
+        cancelUrl: 'c',
+      });
+
+      const arg = mockCheckoutSessionsCreate.mock.calls[0][0];
+      expect(arg.mode).toBe('subscription');
+      expect(arg.customer).toBe('cus_1');
+      expect(arg.customer_email).toBeUndefined();
+      expect(result).toEqual({
+        sessionId: 'cs_1',
+        url: 'https://checkout.stripe.com/pay/cs_1',
+      });
+    });
+
+    it('falls back to customer_email when no customerId', async () => {
+      const service = await createService({ secretKey: 'sk_test_123' });
+      mockCheckoutSessionsCreate.mockResolvedValue({
+        id: 'cs_2',
+        url: 'https://checkout.stripe.com/pay/cs_2',
+      });
+
+      await service.createSubscriptionCheckout({
+        priceId: 'price_1',
+        customerEmail: 'a@b.com',
+        successUrl: 's',
+        cancelUrl: 'c',
+      });
+
+      const arg = mockCheckoutSessionsCreate.mock.calls[0][0];
+      expect(arg.customer).toBeUndefined();
+      expect(arg.customer_email).toBe('a@b.com');
+    });
+
+    it('throws when the session has no url', async () => {
+      const service = await createService({ secretKey: 'sk_test_123' });
+      mockCheckoutSessionsCreate.mockResolvedValue({ id: 'cs_3' });
+
+      await expect(
+        service.createSubscriptionCheckout({
+          priceId: 'price_1',
+          customerEmail: 'a@b.com',
+          successUrl: 's',
+          cancelUrl: 'c',
+        }),
+      ).rejects.toThrow('Failed to generate checkout URL');
+    });
+  });
+
+  describe('cancelSubscription', () => {
+    it('schedules cancellation at period end', async () => {
+      const service = await createService({ secretKey: 'sk_test_123' });
+      mockSubscriptionsUpdate.mockResolvedValue({ id: 'sub_1' });
+
+      const result = await service.cancelSubscription('sub_1');
+
+      expect(mockSubscriptionsUpdate).toHaveBeenCalledWith('sub_1', {
+        cancel_at_period_end: true,
+      });
+      expect(result).toEqual({ id: 'sub_1' });
+    });
+  });
+
+  describe('createPrice', () => {
+    it('maps quarter to interval month with interval_count 3', async () => {
+      const service = await createService({ secretKey: 'sk_test_123' });
+      mockPricesCreate.mockResolvedValue({ id: 'price_q' });
+
+      await service.createPrice({
+        unitAmountCents: 1500,
+        currency: 'usd',
+        interval: 'quarter',
+        productName: 'Quarterly Membership',
+      });
+
+      const arg = mockPricesCreate.mock.calls[0][0];
+      expect(arg.recurring).toEqual({ interval: 'month', interval_count: 3 });
+      expect(arg.unit_amount).toBe(1500);
+      expect(arg.currency).toBe('usd');
+      expect(arg.product_data).toEqual({
+        name: 'Quarterly Membership',
+        metadata: {},
+      });
+    });
+
+    it('maps month and year without interval_count', async () => {
+      const service = await createService({ secretKey: 'sk_test_123' });
+      mockPricesCreate.mockResolvedValue({ id: 'price_m' });
+
+      await service.createPrice({
+        unitAmountCents: 500,
+        currency: 'usd',
+        interval: 'month',
+        productName: 'Monthly',
+      });
+      expect(mockPricesCreate.mock.calls[0][0].recurring).toEqual({
+        interval: 'month',
+      });
+
+      await service.createPrice({
+        unitAmountCents: 5000,
+        currency: 'usd',
+        interval: 'year',
+        productName: 'Yearly',
+      });
+      expect(mockPricesCreate.mock.calls[1][0].recurring).toEqual({
+        interval: 'year',
+      });
     });
   });
 });

@@ -11,6 +11,8 @@ import {
   CreatePaymentIntentParams,
   CreateCheckoutSessionParams,
   CheckoutSessionResult,
+  CreateSubscriptionCheckoutParams,
+  CreateStripePriceParams,
 } from './interfaces/payment.interfaces';
 
 @Injectable()
@@ -215,6 +217,120 @@ export class CattoPaymentsService {
       'Parsing webhook without signature verification (dev mode)',
     );
     return JSON.parse(rawBody.toString()) as Stripe.Event;
+  }
+
+  // =========================================================================
+  // Customer API
+  // =========================================================================
+
+  async createCustomer(
+    email: string,
+    metadata?: Record<string, string>,
+  ): Promise<Stripe.Customer> {
+    this.ensureConfigured();
+    try {
+      const customer = await this.stripe!.customers.create({
+        email,
+        metadata: metadata || {},
+      });
+      this.logger.log(`Customer created: ${customer.id}`);
+      return customer;
+    } catch (error) {
+      this.handleStripeError('createCustomer', error);
+      throw error;
+    }
+  }
+
+  // =========================================================================
+  // Subscription API
+  // =========================================================================
+
+  async createSubscriptionCheckout(
+    params: CreateSubscriptionCheckoutParams,
+  ): Promise<CheckoutSessionResult> {
+    this.ensureConfigured();
+    try {
+      const sessionParams: Stripe.Checkout.SessionCreateParams = {
+        line_items: [{ price: params.priceId, quantity: 1 }],
+        mode: 'subscription',
+        success_url: params.successUrl,
+        cancel_url: params.cancelUrl,
+        metadata: params.metadata || {},
+      };
+      if (params.customerId) {
+        sessionParams.customer = params.customerId;
+      } else if (params.customerEmail) {
+        sessionParams.customer_email = params.customerEmail;
+      }
+      const session = await this.stripe!.checkout.sessions.create(sessionParams);
+      if (!session.url) {
+        throw new BadRequestException('Failed to generate checkout URL');
+      }
+      this.logger.log(`Subscription checkout session created: ${session.id}`);
+      return { sessionId: session.id, url: session.url };
+    } catch (error) {
+      this.handleStripeError('createSubscriptionCheckout', error);
+      throw error;
+    }
+  }
+
+  async cancelSubscription(
+    subscriptionId: string,
+  ): Promise<Stripe.Subscription> {
+    this.ensureConfigured();
+    try {
+      const subscription = await this.stripe!.subscriptions.update(
+        subscriptionId,
+        {
+          cancel_at_period_end: true,
+        },
+      );
+      this.logger.log(
+        `Subscription ${subscriptionId} scheduled for cancellation`,
+      );
+      return subscription;
+    } catch (error) {
+      this.handleStripeError('cancelSubscription', error);
+      throw error;
+    }
+  }
+
+  // =========================================================================
+  // Price API
+  // =========================================================================
+
+  async createPrice(params: CreateStripePriceParams): Promise<Stripe.Price> {
+    this.ensureConfigured();
+    try {
+      const intervalMap: Record<
+        string,
+        Stripe.PriceCreateParams.Recurring.Interval
+      > = {
+        month: 'month',
+        quarter: 'month', // 3-month interval
+        year: 'year',
+      };
+      const recurring: Stripe.PriceCreateParams.Recurring = {
+        interval: intervalMap[params.interval] || 'month',
+      };
+      if (params.interval === 'quarter') {
+        recurring.interval_count = 3;
+      }
+      const price = await this.stripe!.prices.create({
+        unit_amount: params.unitAmountCents,
+        currency: params.currency,
+        recurring,
+        product_data: {
+          name: params.productName,
+          metadata: params.metadata || {},
+        },
+      });
+      this.logger.log(`Price created: ${price.id}`);
+      return price;
+    } catch (error) {
+      this.handleStripeError('createPrice', error);
+      throw error;
+    }
   }
 
   // =========================================================================

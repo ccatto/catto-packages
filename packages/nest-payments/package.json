@@ -1,6 +1,6 @@
 {
   "name": "@ccatto/nest-payments",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Catto Payments - NestJS Stripe SDK wrapper (PaymentIntent, Checkout, Webhooks)",
   "license": "MIT",
   "author": "Chris Catto",
