@@ -112,8 +112,10 @@ describe("SearchableSelectCatto", () => {
       // Open dropdown
       fireEvent.pointerDown(screen.getByRole("textbox"));
 
-      // Select option
-      fireEvent.pointerDown(screen.getByRole("option", { name: "Apple" }));
+      // Select option (commits on pointerup)
+      const appleOpt = screen.getByRole("option", { name: "Apple" });
+      fireEvent.pointerDown(appleOpt);
+      fireEvent.pointerUp(appleOpt);
 
       expect(
         screen.queryByRole("option", { name: "Apple" })
@@ -188,7 +190,9 @@ describe("SearchableSelectCatto", () => {
       );
 
       fireEvent.pointerDown(screen.getByRole("textbox"));
-      fireEvent.pointerDown(screen.getByRole("option", { name: "Cherry" }));
+      const cherryOpt = screen.getByRole("option", { name: "Cherry" });
+      fireEvent.pointerDown(cherryOpt);
+      fireEvent.pointerUp(cherryOpt);
 
       expect(handleChange).toHaveBeenCalledTimes(1);
       expect(handleChange).toHaveBeenCalledWith("cherry");
@@ -265,7 +269,9 @@ describe("SearchableSelectCatto", () => {
       fireEvent.pointerDown(input);
       fireEvent.change(input, { target: { value: "mango" } });
 
-      fireEvent.pointerDown(screen.getByText(/Create new: "mango"/));
+      const createOpt = screen.getByText(/Create new: "mango"/);
+      fireEvent.pointerDown(createOpt);
+      fireEvent.pointerUp(createOpt);
 
       expect(handleCreateNew).toHaveBeenCalledWith("mango");
     });

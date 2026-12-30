@@ -6,6 +6,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Plus } from "lucide-react";
@@ -136,6 +137,44 @@ const SearchableSelectCatto = forwardRef<
     const menuRef = useRef<HTMLDivElement | null>(null);
     const inputRef = useRef<HTMLInputElement | null>(null);
     const optionRefs = useRef<(HTMLDivElement | null)[]>([]);
+    // Tap-vs-swipe tracking: on TOUCH a swipe scrolls the list (not select); mouse/
+    // pen always select on release.
+    const optPressRef = useRef<{ x: number; y: number; type: string } | null>(
+      null
+    );
+    const optMovedRef = useRef(false);
+
+    // Shared pointer handlers for option rows: commit on pointerUP so mouse/pen
+    // clicks always work and a touch swipe can scroll the list. `onSelect` runs
+    // only on a tap (or any mouse/pen release).
+    const optionPointerProps = (onSelect: () => void) => ({
+      onPointerDown: (e: ReactPointerEvent) => {
+        e.stopPropagation();
+        optPressRef.current = {
+          x: e.clientX,
+          y: e.clientY,
+          type: e.pointerType,
+        };
+        optMovedRef.current = false;
+      },
+      onPointerMove: (e: ReactPointerEvent) => {
+        const s = optPressRef.current;
+        if (!s || s.type !== "touch") return;
+        if (Math.hypot(e.clientX - s.x, e.clientY - s.y) > 8) {
+          optMovedRef.current = true;
+        }
+      },
+      onPointerUp: (e: ReactPointerEvent) => {
+        e.stopPropagation();
+        const s = optPressRef.current;
+        optPressRef.current = null;
+        if (s?.type === "touch" && optMovedRef.current) return;
+        onSelect();
+      },
+      onPointerCancel: () => {
+        optPressRef.current = null;
+      },
+    });
 
     // Portal state: the menu renders into document.body (position: fixed) so it
     // is never clipped by an ancestor's overflow (CardCatto, tab shells, etc.).
@@ -476,13 +515,11 @@ const SearchableSelectCatto = forwardRef<
                     optionRefs.current[index] = el;
                   }}
                   className={getOptionClasses(option.value === value)}
-                  // Select on pointerdown so it works on touch inside a drawer.
-                  onPointerDown={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
+                  // Commit on pointerup (mouse/pen always select; touch swipe scrolls).
+                  {...optionPointerProps(() => {
                     onChange(option.value);
                     setIsOpen(false);
-                  }}
+                  })}
                   tabIndex={0}
                   onKeyDown={(e) => handleOptionKeyDown(e, index)}
                   role="option"
@@ -516,12 +553,10 @@ const SearchableSelectCatto = forwardRef<
                     "text-theme-primary",
                     "hover:bg-theme-primary-subtle"
                   )}
-                  onPointerDown={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
+                  {...optionPointerProps(() => {
                     onCreateNew(searchText);
                     setIsOpen(false);
-                  }}
+                  })}
                   ref={(el) => {
                     optionRefs.current[filteredOptions.length] = el;
                   }}

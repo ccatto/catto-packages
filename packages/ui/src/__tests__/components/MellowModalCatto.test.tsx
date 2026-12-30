@@ -558,8 +558,9 @@ describe("MellowModalCatto", () => {
       fireEvent.mouseUp(option);
       expect(handleClose).not.toHaveBeenCalled();
 
-      // Selection happens on pointerdown (drawer/touch-safe).
+      // Selection commits on pointerup (mouse/pen always select; touch swipe scrolls).
       fireEvent.pointerDown(option);
+      fireEvent.pointerUp(option);
       expect(handleChange).toHaveBeenCalledWith("a");
       expect(handleClose).not.toHaveBeenCalled();
       // The modal is still open.
