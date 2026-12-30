@@ -111,11 +111,12 @@ describe("ThemeSwitcherCatto", () => {
       const trigger = screen.getByRole("combobox");
       fireEvent.pointerDown(trigger);
 
-      // Click on Neon Pulse option
+      // Click on Neon Pulse option (commits on pointerup)
       const neonPulseOption = screen.getByRole("option", {
         name: /Neon Pulse/i,
       });
       fireEvent.pointerDown(neonPulseOption);
+      fireEvent.pointerUp(neonPulseOption);
 
       // Verify the theme changed (the select now shows Neon Pulse)
       expect(screen.getByText("Neon Pulse")).toBeInTheDocument();

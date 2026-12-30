@@ -83,6 +83,12 @@ const SelectCatto = forwardRef<HTMLDivElement, SelectCattoProps>(
     const optionRefs = useRef<(HTMLDivElement | null)[]>([]);
     // Stores the target option index when typeahead opens a closed dropdown
     const pendingFocusIndexRef = useRef<number>(-1);
+    // Tap-vs-swipe tracking for option selection: on TOUCH a swipe should scroll
+    // the list (not select), but mouse/pen always select on release.
+    const optPressRef = useRef<{ x: number; y: number; type: string } | null>(
+      null
+    );
+    const optMovedRef = useRef(false);
 
     useEffect(() => {
       const handleClickOutside = (event: MouseEvent) => {
@@ -344,15 +350,37 @@ const SelectCatto = forwardRef<HTMLDivElement, SelectCattoProps>(
                 <div
                   key={option.value}
                   className={getDropdownItemStyles(option.value === value)}
-                  // Select on pointerdown (not click): fires for touch before a
-                  // drawer's touch-move gesture can cancel it. preventDefault +
-                  // stopPropagation keep it from bubbling to the trigger toggle or
-                  // producing a trailing click that reopens the menu.
+                  // Select on pointer*up* so mouse/pen clicks always work, and a
+                  // TOUCH swipe can scroll the list instead of selecting. We do NOT
+                  // preventDefault (that would block touch scrolling); stopPropagation
+                  // keeps the event from bubbling to the trigger's toggle handler.
                   onPointerDown={(e) => {
-                    e.preventDefault();
                     e.stopPropagation();
+                    optPressRef.current = {
+                      x: e.clientX,
+                      y: e.clientY,
+                      type: e.pointerType,
+                    };
+                    optMovedRef.current = false;
+                  }}
+                  onPointerMove={(e) => {
+                    const s = optPressRef.current;
+                    if (!s || s.type !== "touch") return;
+                    if (Math.hypot(e.clientX - s.x, e.clientY - s.y) > 8) {
+                      optMovedRef.current = true; // swipe -> scroll, not a tap
+                    }
+                  }}
+                  onPointerUp={(e) => {
+                    e.stopPropagation();
+                    const s = optPressRef.current;
+                    optPressRef.current = null;
+                    // A touch swipe scrolled the list; don't select.
+                    if (s?.type === "touch" && optMovedRef.current) return;
                     onChange(option.value);
                     setIsOpen(false);
+                  }}
+                  onPointerCancel={() => {
+                    optPressRef.current = null;
                   }}
                   tabIndex={0}
                   ref={(el) => {
