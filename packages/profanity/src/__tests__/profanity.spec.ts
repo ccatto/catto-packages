@@ -34,6 +34,24 @@ describe('isProfane', () => {
   });
 });
 
+describe('SAFE_WORDS scrub (product-safe terms)', () => {
+  it('should not flag pickleball "dink" and its forms', () => {
+    expect(isProfane('dink')).toBe(false);
+    expect(isProfane('dinking at the kitchen line')).toBe(false);
+    expect(isProfane('Dink Masters')).toBe(false);
+  });
+
+  it('should not flag number-heavy league text (bare digits / skill levels)', () => {
+    expect(isProfane('4.5 skill level, balls provided')).toBe(false);
+    expect(isProfane('2.5')).toBe(false);
+    expect(isProfane('5')).toBe(false);
+  });
+
+  it('should still catch real profanity around safe words', () => {
+    expect(isProfane('dink you fucking idiot')).toBe(true);
+  });
+});
+
 describe('censorText', () => {
   it('should censor profane words', () => {
     const result = censorText('what the fuck');
