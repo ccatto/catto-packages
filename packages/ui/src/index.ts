@@ -46,6 +46,16 @@ export type { CheckboxCattoProps } from "./components/Checkbox/CheckboxCatto";
 export { default as EmptyStateCatto } from "./components/EmptyState/EmptyStateCatto";
 export type { EmptyStateCattoProps } from "./components/EmptyState/EmptyStateCatto";
 
+// Impersonation — admin "View as user" banner + button (pair with @ccatto/react-auth)
+export {
+  ImpersonationBannerCatto,
+  ViewAsUserButtonCatto,
+} from "./components/Impersonation";
+export type {
+  ImpersonationBannerCattoProps,
+  ViewAsUserButtonCattoProps,
+} from "./components/Impersonation";
+
 // Accordion — flexible disclosure (data-driven items[] or compound components)
 export {
   default as AccordionCatto,
