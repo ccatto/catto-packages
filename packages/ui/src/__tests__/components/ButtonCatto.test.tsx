@@ -121,6 +121,33 @@ describe("ButtonCatto", () => {
       expect(screen.queryByTestId("left-icon")).not.toBeInTheDocument();
       expect(screen.queryByTestId("right-icon")).not.toBeInTheDocument();
     });
+
+    it("renders a sport emblem loader when loaderVariant is a sport value", () => {
+      render(
+        <ButtonCatto isLoading loaderVariant="pickleball">
+          Submit
+        </ButtonCatto>
+      );
+      const button = screen.getByRole("button");
+      // Sport emblems use <defs>/<radialGradient>; the default ring does not.
+      expect(button.querySelector("radialGradient")).toBeInTheDocument();
+      // Still disabled + aria-busy while loading.
+      expect(button).toBeDisabled();
+      expect(button).toHaveAttribute("aria-busy", "true");
+    });
+
+    it("renders the default ring when loaderVariant is spinner (default)", () => {
+      render(<ButtonCatto isLoading>Submit</ButtonCatto>);
+      const button = screen.getByRole("button");
+      expect(button.querySelector("svg")).toBeInTheDocument();
+      expect(button.querySelector("radialGradient")).not.toBeInTheDocument();
+    });
+
+    it("does not render any loader when not loading", () => {
+      render(<ButtonCatto loaderVariant="tennis">Submit</ButtonCatto>);
+      const button = screen.getByRole("button");
+      expect(button.querySelector("svg")).not.toBeInTheDocument();
+    });
   });
 
   // ============================================
