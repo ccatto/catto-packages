@@ -5,6 +5,17 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.33.0] - 2026-12-30
+
+### Added
+
+- **`ButtonCatto` `loaderVariant` prop.** While `isLoading`, the button can now show a spinning
+  sport emblem instead of the default orange ring. `loaderVariant?: LoaderVariant`
+  (`"spinner"` | `"pickleball"` | `"tennis"` | `"soccer"` | `"baseball"` | `"softball"` |
+  `"volleyball"` | `"hockey"`, default `"spinner"`) reuses the same loader the InlineLoadingCatto
+  / PageLoadingCatto use, sized to fit the button (h-5 w-5) and reduced-motion safe. The button
+  stays disabled + `aria-busy` while loading. Default behavior is unchanged.
+
 ## [1.32.0] - 2026-12-30
 
 ### Added

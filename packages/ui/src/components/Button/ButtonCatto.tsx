@@ -6,6 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { useHaptics } from "../../hooks/useHaptics";
 import type { HapticFeedback, StyleAnimations } from "../../types";
 import { cn } from "../../utils";
+import { SportBall, type LoaderVariant } from "../Loading/sportBall";
 
 // ============================================
 // Button Variants using CVA
@@ -202,6 +203,12 @@ export interface ButtonCattoProps extends Omit<ButtonVariants, "width"> {
   rightIcon?: ReactNode;
   /** Shows a loading spinner and disables the button */
   isLoading?: boolean;
+  /**
+   * Which loader to show while `isLoading`. `"spinner"` (default) is the orange
+   * ring; the sport values render the matching spinning emblem (same union as
+   * InlineLoadingCatto / PageLoadingCatto). Does nothing unless `isLoading`.
+   */
+  loaderVariant?: LoaderVariant;
   /** Accessible label for the button */
   "aria-label"?: string;
 }
@@ -233,6 +240,23 @@ const LoadingSpinner = () => (
   </svg>
 );
 
+// In-button loader: the orange ring by default, or a spinning sport emblem when
+// loaderVariant is a sport value. Sized to match the ring (h-5 w-5) so button
+// layout is unchanged. Reduced-motion safe (gentle fade instead of spin).
+const ButtonLoader = ({ variant }: { variant: LoaderVariant }) => {
+  if (variant === "spinner") {
+    return <LoadingSpinner />;
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block h-5 w-5 animate-spin motion-reduce:animate-none motion-reduce:[animation:pulse_2s_ease-in-out_infinite]"
+    >
+      <SportBall variant={variant} />
+    </span>
+  );
+};
+
 const ButtonCatto = forwardRef<HTMLButtonElement, ButtonCattoProps>(
   (
     {
@@ -250,6 +274,7 @@ const ButtonCatto = forwardRef<HTMLButtonElement, ButtonCattoProps>(
       leftIcon,
       rightIcon,
       isLoading = false,
+      loaderVariant = "spinner",
       "aria-label": ariaLabel,
     },
     ref
@@ -324,7 +349,7 @@ const ButtonCatto = forwardRef<HTMLButtonElement, ButtonCattoProps>(
         onMouseUp={(e) => e.currentTarget.blur()}
         type={type}
       >
-        {isLoading && <LoadingSpinner />}
+        {isLoading && <ButtonLoader variant={loaderVariant} />}
         {!isLoading && leftIcon && (
           <span className="inline-flex shrink-0">{leftIcon}</span>
         )}
