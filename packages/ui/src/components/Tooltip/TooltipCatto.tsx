@@ -111,7 +111,11 @@ const getArrowClasses = (pos: TooltipPosition, v: TooltipVariant): string => {
     },
   };
 
-  return cn(baseArrow[pos], arrowColors[v][pos]);
+  // Runtime safety: an out-of-range variant (JS callers bypass the TS types)
+  // would make arrowColors[v] undefined and the [pos] read throw. Fall back to
+  // the default variant; cn() ignores any undefined position entry.
+  const colorsForVariant = arrowColors[v] ?? arrowColors.default;
+  return cn(baseArrow[pos], colorsForVariant[pos]);
 };
 
 /**
