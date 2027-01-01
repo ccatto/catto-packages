@@ -5,6 +5,19 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.35.0] - 2027-01-01
+
+### Changed
+
+- **`PhoneInputCatto` now masks its `value` for display even when the parent stores raw digits.**
+  Previously the input showed the `value` prop verbatim, so a parent holding `"5551234567"` saw
+  raw digits; only a parent that stored the formatted string saw `(555) 123-4567`. The input now
+  formats `value` for display via the idempotent `formatPhoneNumber` (national format, progressive
+  for partials), so storing raw digits still renders the masked `(555) 123-4567` as you type.
+  Idempotent means parents already storing a formatted value are unaffected (formatted in -> same
+  out). `disableFormatting` opts out entirely. `onChange` still returns `(rawValue, formattedValue,
+  event)` so apps can keep submitting raw digits to their backend unchanged.
+
 ## [1.34.3] - 2027-01-01
 
 ### Fixed
