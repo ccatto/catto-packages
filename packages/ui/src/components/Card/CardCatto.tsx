@@ -259,6 +259,43 @@ const CardCatto = React.memo(
       </div>
     );
 
+    // The card body (content + optional bodyComponent + footer). Rendered either
+    // plainly (non-collapsible) or inside the collapse animation (collapsible).
+    const cardBody = (
+      <>
+        <div
+          className={`${bodyPad} ${bodyClassName}`}
+          role="region"
+          aria-label="Card content"
+        >
+          {isLoading ? (
+            loadingComponent || defaultLoadingState
+          ) : (
+            <Suspense fallback={defaultLoadingState}>
+              <LazyContent>{children}</LazyContent>
+            </Suspense>
+          )}
+        </div>
+
+        {bodyComponent && (
+          <div className={`${bodyPad} ${headerClassName}`} role="complementary">
+            {bodyComponent}
+          </div>
+        )}
+
+        {footer && (
+          <div
+            className={`${bodyPad} ${
+              showBorder ? "border-t border-theme-border" : ""
+            }`}
+            role="contentinfo"
+          >
+            {footer}
+          </div>
+        )}
+      </>
+    );
+
     return (
       <div
         className={
@@ -363,46 +400,34 @@ const CardCatto = React.memo(
             )
           )}
 
-          {/* Collapsible content wrapper with smooth animation */}
-          <div
-            className={`transition-all duration-300 ease-in-out overflow-hidden ${
-              isCollapsed ? "max-h-0 opacity-0" : "max-h-[5000px] opacity-100"
-            }`}
-          >
+          {/*
+            Content region. A NON-collapsible card renders its body plainly, with
+            NO max-height cap and NO overflow clip, so tall content (e.g. a long
+            markdown doc exceeding 5000px) is never silently clipped.
+
+            A collapsible card animates open/closed via `grid-template-rows`
+            (0fr <-> 1fr) with an inner `overflow-hidden`: the collapsed state is
+            a zero-height row, and the OPEN state sizes to its content with NO
+            ceiling (so tall content shows in full). The row value is an inline
+            style so the animation is build-independent in any consumer's Tailwind
+            (an arbitrary `grid-rows-[1fr]` class might not be generated there).
+          */}
+          {collapsible ? (
             <div
-              className={`${bodyPad} ${bodyClassName}`}
-              role="region"
-              aria-label="Card content"
+              className="grid transition-all duration-300 ease-in-out"
+              style={{ gridTemplateRows: isCollapsed ? "0fr" : "1fr" }}
             >
-              {isLoading ? (
-                loadingComponent || defaultLoadingState
-              ) : (
-                <Suspense fallback={defaultLoadingState}>
-                  <LazyContent>{children}</LazyContent>
-                </Suspense>
-              )}
-            </div>
-
-            {bodyComponent && (
               <div
-                className={`${bodyPad} ${headerClassName}`}
-                role="complementary"
-              >
-                {bodyComponent}
-              </div>
-            )}
-
-            {footer && (
-              <div
-                className={`${bodyPad} ${
-                  showBorder ? "border-t border-theme-border" : ""
+                className={`overflow-hidden transition-opacity duration-300 ${
+                  isCollapsed ? "opacity-0" : "opacity-100"
                 }`}
-                role="contentinfo"
               >
-                {footer}
+                {cardBody}
               </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            cardBody
+          )}
         </div>
       </div>
     );

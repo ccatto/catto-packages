@@ -5,6 +5,23 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.34.0] - 2026-12-31
+
+### Fixed
+
+- **`CardCatto` no longer caps content at 5000px.** The collapse wrapper always applied
+  `overflow-hidden` + (expanded) `max-h-[5000px]`, even for non-collapsible cards, so any card
+  with content taller than 5000px was silently clipped with no scrollbar (hit in the rleaguez
+  app by a page-level card wrapping a ~9000px Rules doc). Now a **non-collapsible** card renders
+  its body plainly with no max-height cap and no overflow clip, and a **collapsible** card
+  animates via `grid-template-rows` (0fr <-> 1fr, inline style so it is build-independent in any
+  consumer's Tailwind) whose open state sizes to its content with no ceiling. Collapse still
+  animates open/closed; normal-height cards are unchanged.
+- **`MarkdownEditorCatto` focus ring is now inset.** The textarea and tab focus rings were drawn
+  outside the element, so a flush-to-container editor (e.g. the rleaguez Rules editor) had its
+  left/right ring clipped by the parent. Added `ring-inset` so the ring renders inside the box on
+  all four sides; same color/width, no layout change.
+
 ## [1.33.0] - 2026-12-30
 
 ### Added

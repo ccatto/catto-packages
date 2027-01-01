@@ -47,7 +47,7 @@ const MarkdownEditorCatto: React.FC<MarkdownEditorCattoProps> = ({
   const tabClasses = (active: boolean) =>
     cn(
       "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-secondary",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-theme-secondary",
       active
         ? "bg-theme-secondary text-theme-on-secondary"
         : "text-theme-text-muted hover:bg-theme-surface-secondary"
@@ -89,7 +89,9 @@ const MarkdownEditorCatto: React.FC<MarkdownEditorCattoProps> = ({
           disabled={disabled}
           className={cn(
             "w-full rounded-md border border-theme-border bg-theme-surface p-3 font-mono text-sm text-theme-text",
-            "focus:outline-none focus:ring-2 focus:ring-theme-secondary",
+            // Inset ring so a textarea flush to its container is not clipped on
+            // the left/right edges by the parent (renders inside the box).
+            "focus:outline-none focus:ring-2 focus:ring-inset focus:ring-theme-secondary",
             "placeholder:text-theme-text-subtle disabled:opacity-50"
           )}
         />

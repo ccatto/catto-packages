@@ -189,6 +189,21 @@ describe("CardCatto", () => {
   });
 
   describe("collapsible", () => {
+    it("does not cap or clip content when NOT collapsible (no 5000px ceiling)", () => {
+      const { container } = render(
+        <CardCatto title="Tall non-collapsible">
+          <div data-testid="tall">tall content</div>
+        </CardCatto>
+      );
+      // Non-collapsible cards render the body plainly: no grid collapse wrapper
+      // and no max-height cap, so content taller than 5000px is never clipped.
+      expect(container.querySelector(".grid")).not.toBeInTheDocument();
+      expect(
+        container.querySelector(".max-h-\\[5000px\\]")
+      ).not.toBeInTheDocument();
+      expect(screen.getByTestId("tall")).toBeInTheDocument();
+    });
+
     it("toggles collapse on click when collapsible", () => {
       const { container } = render(
         <CardCatto title="Collapsible Card" collapsible>
@@ -196,16 +211,18 @@ describe("CardCatto", () => {
         </CardCatto>
       );
 
-      // Initially expanded - content wrapper has max-h-[5000px]
-      const contentWrapper = container.querySelector(".max-h-\\[5000px\\]");
-      expect(contentWrapper).toBeInTheDocument();
+      // Initially expanded - grid wrapper row is 1fr (sizes to content)
+      const contentWrapper = container.querySelector(".grid");
+      expect((contentWrapper as HTMLElement).style.gridTemplateRows).toBe("1fr");
 
       // Click the collapse button to collapse
       fireEvent.click(screen.getByRole("button", { name: "Collapse content" }));
 
       // Should be collapsed - has max-h-0
-      const collapsedWrapper = container.querySelector(".max-h-0");
-      expect(collapsedWrapper).toBeInTheDocument();
+      const collapsedWrapper = container.querySelector(".grid");
+      expect((collapsedWrapper as HTMLElement).style.gridTemplateRows).toBe(
+        "0fr"
+      );
     });
 
     it("starts collapsed when defaultCollapsed is true", () => {
@@ -216,8 +233,10 @@ describe("CardCatto", () => {
       );
 
       // Should be collapsed - has max-h-0 class
-      const collapsedWrapper = container.querySelector(".max-h-0");
-      expect(collapsedWrapper).toBeInTheDocument();
+      const collapsedWrapper = container.querySelector(".grid");
+      expect((collapsedWrapper as HTMLElement).style.gridTemplateRows).toBe(
+        "0fr"
+      );
     });
 
     it("expands collapsed card on click", () => {
@@ -230,9 +249,11 @@ describe("CardCatto", () => {
       // Click the expand button
       fireEvent.click(screen.getByRole("button", { name: "Expand content" }));
 
-      // Should be expanded now
-      const expandedWrapper = container.querySelector(".max-h-\\[5000px\\]");
-      expect(expandedWrapper).toBeInTheDocument();
+      // Should be expanded now - grid wrapper row is 1fr
+      const expandedWrapper = container.querySelector(".grid");
+      expect((expandedWrapper as HTMLElement).style.gridTemplateRows).toBe(
+        "1fr"
+      );
     });
 
     it("calls onCollapseChange when toggled", () => {
@@ -266,8 +287,10 @@ describe("CardCatto", () => {
       }
 
       // Should be collapsed now
-      const collapsedWrapper = container.querySelector(".max-h-0");
-      expect(collapsedWrapper).toBeInTheDocument();
+      const collapsedWrapper = container.querySelector(".grid");
+      expect((collapsedWrapper as HTMLElement).style.gridTemplateRows).toBe(
+        "0fr"
+      );
     });
 
     it("toggles on Space key", () => {
@@ -283,8 +306,10 @@ describe("CardCatto", () => {
       }
 
       // Should be collapsed now
-      const collapsedWrapper = container.querySelector(".max-h-0");
-      expect(collapsedWrapper).toBeInTheDocument();
+      const collapsedWrapper = container.querySelector(".grid");
+      expect((collapsedWrapper as HTMLElement).style.gridTemplateRows).toBe(
+        "0fr"
+      );
     });
 
     it("shows collapse button with correct aria-label", () => {
@@ -312,8 +337,10 @@ describe("CardCatto", () => {
       );
 
       // Footer is in a collapsed wrapper with max-h-0
-      const collapsedWrapper = container.querySelector(".max-h-0");
-      expect(collapsedWrapper).toBeInTheDocument();
+      const collapsedWrapper = container.querySelector(".grid");
+      expect((collapsedWrapper as HTMLElement).style.gridTemplateRows).toBe(
+        "0fr"
+      );
     });
   });
 
