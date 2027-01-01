@@ -5,6 +5,19 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.34.2] - 2027-01-01
+
+### Changed
+
+- **`PhoneInputCatto` is confirmed to require no external phone library, and the unused
+  `libphonenumber-js` optional `peerDependency` was removed.** The component formats with pure-JS
+  helpers (`utils/phone`) + a local country list and never imports `libphonenumber-js`, so a
+  consumer that has not installed that package can never crash it at render (it always behaves as a
+  working `type="tel"` field). The package previously *declared* `libphonenumber-js` as an optional
+  peer even though nothing consumed it, which was misleading; that declaration is now removed. No
+  runtime/behavior change. Added tests that lock the "works with no external phone library, never
+  throws" guarantee (default + country-selector paths).
+
 ## [1.34.1] - 2027-01-01
 
 ### Fixed
