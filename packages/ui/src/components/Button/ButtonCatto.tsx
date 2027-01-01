@@ -16,7 +16,14 @@ const buttonVariants = cva(
   [
     "inline-flex items-center justify-center gap-3 font-medium",
     "transition-all duration-200",
+    // Keyboard focus ring: a NEUTRAL, theme-adaptive high-contrast ring (dark on
+    // light theme, white on dark theme) with a surface-colored offset. Neutral so
+    // it contrasts with ANY variant fill (incl. a solid brand-primary button,
+    // where a brand-colored ring would be invisible) on both light and dark. Each
+    // variant inherits this - they must NOT set their own focus-visible:ring color.
     "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2",
+    "focus-visible:ring-offset-theme-surface",
+    "focus-visible:ring-slate-900 dark:focus-visible:ring-white",
     "disabled:cursor-not-allowed disabled:active:scale-100",
     "active:scale-95",
   ],
@@ -30,7 +37,6 @@ const buttonVariants = cva(
           "rounded-lg",
           "bg-theme-primary text-theme-on-primary",
           "hover:bg-theme-primary-hover active:bg-theme-primary-active",
-          "focus-visible:ring-theme-primary",
           "border-2 border-transparent hover:border-theme-primary-subtle",
           "disabled:bg-gray-300 disabled:text-gray-500",
           "dark:disabled:bg-gray-700 dark:disabled:text-gray-500",
@@ -40,7 +46,6 @@ const buttonVariants = cva(
           // Neutral gray - intentionally not themed
           "bg-gray-500 text-slate-50",
           "hover:bg-gray-600 active:bg-gray-700",
-          "focus-visible:ring-gray-500",
           "dark:bg-gray-600 dark:hover:bg-gray-700 dark:active:bg-gray-800",
           "border-2 border-transparent hover:border-gray-400 dark:hover:border-gray-300",
           "disabled:bg-gray-300 disabled:text-gray-500",
@@ -50,7 +55,6 @@ const buttonVariants = cva(
           "rounded-lg",
           "bg-transparent text-slate-900 dark:text-slate-50",
           "hover:bg-slate-200 dark:hover:bg-slate-700 active:bg-slate-300 dark:active:bg-slate-600",
-          "focus-visible:ring-theme-primary",
           "border-2 border-slate-300 dark:border-slate-700 hover:border-theme-primary-subtle",
           "disabled:text-gray-400 dark:disabled:text-gray-500 disabled:border-transparent",
         ],
@@ -58,7 +62,6 @@ const buttonVariants = cva(
           "rounded-lg",
           "bg-theme-primary text-theme-on-primary",
           "hover:bg-theme-primary-hover active:bg-theme-primary-active",
-          "focus-visible:ring-theme-primary",
           "border-2 border-transparent hover:border-theme-primary-subtle",
           "disabled:bg-gray-300 disabled:text-gray-500",
           "dark:disabled:bg-gray-700 dark:disabled:text-gray-500",
@@ -85,8 +88,6 @@ const buttonVariants = cva(
           // Fixed red - status color should be consistent across themes
           "bg-red-500 text-slate-50",
           "hover:bg-red-600 active:bg-red-700",
-          // Darker ring so it stays visible against the red fill on keyboard focus.
-          "focus-visible:ring-red-700 focus-visible:text-slate-950",
           "dark:bg-red-600 dark:hover:bg-red-700 dark:active:bg-red-800",
           "border-2 border-transparent hover:border-red-400 dark:hover:border-red-300",
           "disabled:bg-gray-300 disabled:text-gray-500",
@@ -97,8 +98,6 @@ const buttonVariants = cva(
           // Fixed green - status color should be consistent across themes
           "bg-green-400 text-gray-950",
           "hover:bg-green-600 active:bg-green-700",
-          // Darker ring so it stays visible against the green fill on keyboard focus.
-          "focus-visible:ring-green-700 focus-visible:text-gray-50",
           "dark:bg-green-500 dark:hover:bg-green-700 dark:active:bg-green-800",
           "border-2 border-transparent hover:border-green-400 dark:hover:border-green-300",
           "disabled:bg-gray-300 disabled:text-gray-500",
@@ -111,7 +110,6 @@ const buttonVariants = cva(
           "rounded-full",
           "bg-theme-secondary text-theme-on-secondary",
           "hover:bg-theme-secondary-hover active:bg-theme-secondary-active",
-          "focus-visible:ring-theme-secondary",
           "shadow-md hover:shadow-lg",
           "disabled:bg-gray-300 disabled:text-gray-500",
           "dark:disabled:bg-gray-700 dark:disabled:text-gray-500",
@@ -123,7 +121,6 @@ const buttonVariants = cva(
           "hover:bg-slate-200 dark:hover:bg-slate-700",
           "border-2 border-theme-secondary-subtle",
           "hover:border-theme-secondary",
-          "focus-visible:ring-theme-secondary",
           "backdrop-blur-sm",
           "shadow-sm hover:shadow-md",
           "disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-300",

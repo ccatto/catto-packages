@@ -5,6 +5,20 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.36.0] - 2027-01-01
+
+### Fixed
+
+- **`ButtonCatto` keyboard-focus ring is now always visible on every variant.** Solid variants
+  set a brand-colored ring that matched their own fill (e.g. `focus-visible:ring-theme-primary`
+  on a `bg-theme-primary` button, and likewise `secondary`/`pill`), so a keyboard user Tabbing
+  onto them saw no focus ring. All variants now inherit a single **neutral, theme-adaptive**
+  ring - `slate-900` on light, `white` on dark - with `ring-offset-2` colored to
+  `theme-surface`, so it contrasts with any fill (incl. a solid brand-primary button on a dark
+  panel) on both themes. The ring stays `focus-visible` only (mouse clicks show nothing) at width
+  2. Per-variant ring colors were removed so nothing collides; sizing/layout and resting/hover
+  states are unchanged. Apps can drop their per-button orange-ring workarounds.
+
 ## [1.35.0] - 2027-01-01
 
 ### Changed

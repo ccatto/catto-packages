@@ -317,15 +317,41 @@ describe("ButtonCatto", () => {
       expect(cls).not.toContain("focus:ring-2");
     });
 
-    it("uses a darker ring on status variants so it shows against the fill", () => {
-      const { rerender } = render(<ButtonCatto variant="goGreen">Save</ButtonCatto>);
-      expect(screen.getByRole("button").className).toContain(
-        "focus-visible:ring-green-700"
-      );
-      rerender(<ButtonCatto variant="danger">Delete</ButtonCatto>);
-      expect(screen.getByRole("button").className).toContain(
-        "focus-visible:ring-red-700"
-      );
+    it("applies a neutral, theme-adaptive high-contrast ring with a surface offset", () => {
+      render(<ButtonCatto>Go</ButtonCatto>);
+      const cls = screen.getByRole("button").className;
+      // Dark ring on light theme, white ring on dark theme: contrasts with any fill.
+      expect(cls).toContain("focus-visible:ring-slate-900");
+      expect(cls).toContain("dark:focus-visible:ring-white");
+      // Offset so the ring is never flush against the fill, colored to the surface.
+      expect(cls).toContain("focus-visible:ring-offset-2");
+      expect(cls).toContain("focus-visible:ring-offset-theme-surface");
+    });
+
+    it("gives every variant the same visible ring (no brand-on-brand collision)", () => {
+      // The previously-failing case: a solid brand-primary button must NOT set a
+      // brand-colored ring (which would be invisible on its own fill). All
+      // variants inherit the neutral base ring and set no ring color of their own.
+      const variants = [
+        "primary",
+        "catto",
+        "secondary",
+        "pill",
+        "danger",
+        "goGreen",
+        "funOrange",
+        "blueGradientXL",
+      ] as const;
+      for (const variant of variants) {
+        const { unmount } = render(
+          <ButtonCatto variant={variant}>Btn</ButtonCatto>
+        );
+        const cls = screen.getByRole("button").className;
+        expect(cls).toContain("focus-visible:ring-slate-900");
+        expect(cls).not.toContain("focus-visible:ring-theme-primary");
+        expect(cls).not.toContain("focus-visible:ring-theme-secondary");
+        unmount();
+      }
     });
   });
 });
