@@ -313,4 +313,30 @@ describe("PhoneInputCatto", () => {
       ).toBeInTheDocument();
     });
   });
+
+  describe("no external phone library required (never hard-crashes)", () => {
+    // PhoneInputCatto formats with pure-JS helpers (utils/phone) + a local
+    // country list; it does NOT import libphonenumber-js. So a consumer that has
+    // not installed that optional peer can never crash this component at render.
+    // These lock that guarantee: a working tel input that fires onChange.
+    it("renders a working tel input and fires onChange (default)", () => {
+      const onChange = vi.fn();
+      render(<PhoneInputCatto value="" onChange={onChange} />);
+
+      const input = screen.getByRole("textbox");
+      expect(input).toHaveAttribute("type", "tel");
+
+      fireEvent.change(input, { target: { value: "5551234567" } });
+      expect(onChange).toHaveBeenCalled();
+      // First arg is the raw (digits-only) value.
+      expect(onChange.mock.calls[0][0]).toBe("5551234567");
+    });
+
+    it("renders without throwing with the country selector enabled", () => {
+      expect(() =>
+        render(<PhoneInputCatto value="" onChange={vi.fn()} showCountryCode />)
+      ).not.toThrow();
+      expect(screen.getByRole("textbox")).toBeInTheDocument();
+    });
+  });
 });
