@@ -374,8 +374,17 @@ const SelectCatto = forwardRef<HTMLDivElement, SelectCattoProps>(
                     e.stopPropagation();
                     const s = optPressRef.current;
                     optPressRef.current = null;
+                    // Ignore a pointerup that did NOT begin with a pointerdown on
+                    // an option. That is the tail of the SAME click/tap that
+                    // OPENED the menu: its pointerdown landed on the trigger, then
+                    // the menu rendered under the pointer and this pointerup hit
+                    // the first option. Without this guard the menu would flash
+                    // open and immediately select-and-close the first option. A
+                    // real option click always fires the option's pointerdown
+                    // first (setting optPressRef), so selection still works.
+                    if (!s) return;
                     // A touch swipe scrolled the list; don't select.
-                    if (s?.type === "touch" && optMovedRef.current) return;
+                    if (s.type === "touch" && optMovedRef.current) return;
                     onChange(option.value);
                     setIsOpen(false);
                   }}

@@ -5,6 +5,20 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.34.1] - 2027-01-01
+
+### Fixed
+
+- **`SelectCatto` (single-select) no longer flashes open and auto-selects the first option on a
+  mouse click** (e.g. Country/State dropdowns inside a `MellowModalCatto`). The trigger opens the
+  menu on `pointerdown`; the menu could then render under the cursor so the SAME click's
+  `pointerup` landed on the first option and selected + closed it. The option `pointerup` now
+  commits **only when a matching option `pointerdown` fired first** — an orphan pointerup (the
+  tail of the opening click) is ignored, so the menu opens and stays open. Keyboard and the
+  touch swipe-vs-tap guard are unchanged; clicking an option still selects, clicking the trigger
+  again or outside still closes. The same guard was applied to `SearchableSelectCatto` to prevent
+  the same class of regression.
+
 ## [1.34.0] - 2026-12-31
 
 ### Fixed
