@@ -7,7 +7,11 @@ import {
   DEFAULT_PHONE_INPUT_LABELS,
   type PhoneInputLabels,
 } from "../../i18n/defaults";
-import { formatPhoneAsYouType, parsePhoneInput } from "../../utils/phone";
+import {
+  formatPhoneAsYouType,
+  formatPhoneNumber,
+  parsePhoneInput,
+} from "../../utils/phone";
 import type { CountryData } from "./countries";
 import CountryCodeSelectCatto from "./CountryCodeSelectCatto";
 
@@ -295,7 +299,11 @@ const PhoneInputCatto = forwardRef<HTMLInputElement, PhoneInputCattoProps>(
         type="tel"
         inputMode="tel"
         autoComplete="tel"
-        value={value}
+        // Display the value masked as (555) 123-4567 even when the parent stores
+        // raw digits. formatPhoneNumber is idempotent (a formatted value in ->
+        // same value out), so parents that already store the formatted string are
+        // unaffected. `disableFormatting` opts out entirely.
+        value={disableFormatting ? value : formatPhoneNumber(value)}
         onChange={handleChange}
         placeholder={resolvedPlaceholder}
         className={`

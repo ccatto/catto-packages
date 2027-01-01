@@ -43,6 +43,24 @@ describe("PhoneInputCatto", () => {
 
       expect(screen.getByRole("textbox")).toHaveValue("(555) 123-4567");
     });
+
+    it("masks a RAW value for display (parent can store raw digits)", () => {
+      render(<PhoneInputCatto value="5551234567" />);
+
+      expect(screen.getByRole("textbox")).toHaveValue("(555) 123-4567");
+    });
+
+    it("masks a partial raw value progressively", () => {
+      render(<PhoneInputCatto value="555123" />);
+
+      expect(screen.getByRole("textbox")).toHaveValue("(555) 123");
+    });
+
+    it("shows the raw value unchanged when disableFormatting", () => {
+      render(<PhoneInputCatto value="5551234567" disableFormatting />);
+
+      expect(screen.getByRole("textbox")).toHaveValue("5551234567");
+    });
   });
 
   describe("label", () => {
