@@ -168,7 +168,13 @@ const SearchableSelectCatto = forwardRef<
         e.stopPropagation();
         const s = optPressRef.current;
         optPressRef.current = null;
-        if (s?.type === "touch" && optMovedRef.current) return;
+        // Ignore a pointerup with no matching option pointerdown: it is the tail
+        // of the click/tap that opened the menu (pointerdown landed elsewhere,
+        // then the menu rendered under the pointer), which would otherwise
+        // auto-select the option under the cursor. A real option click fires the
+        // option pointerdown first.
+        if (!s) return;
+        if (s.type === "touch" && optMovedRef.current) return;
         onSelect();
       },
       onPointerCancel: () => {

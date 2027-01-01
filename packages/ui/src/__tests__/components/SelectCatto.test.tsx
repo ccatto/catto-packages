@@ -95,6 +95,34 @@ describe("SelectCatto", () => {
 
       expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     });
+
+    it("does NOT auto-select-first when the opening click's pointerup lands on an option", () => {
+      // Regression: the same click that OPENS the menu (pointerdown on the
+      // trigger) must not have its pointerup auto-select the first option, which
+      // would flash the menu open then closed selecting e.g. "Option 1".
+      const handleChange = vi.fn();
+      render(
+        <SelectCatto options={mockOptions} value="" onChange={handleChange} />
+      );
+
+      // Opening click: pointerdown on the trigger opens the menu.
+      fireEvent.pointerDown(screen.getByText("Select an option"));
+      expect(screen.getByRole("listbox")).toBeInTheDocument();
+
+      // The opening click's pointerup lands on the first option WITHOUT a
+      // preceding pointerdown on that option (it fired on the trigger).
+      fireEvent.pointerUp(screen.getByRole("option", { name: "Option 1" }));
+
+      // No selection, and the menu stays open.
+      expect(handleChange).not.toHaveBeenCalled();
+      expect(screen.getByRole("listbox")).toBeInTheDocument();
+
+      // A real click on an option (pointerdown + pointerup) still selects.
+      const opt = screen.getByRole("option", { name: "Option 2" });
+      fireEvent.pointerDown(opt);
+      fireEvent.pointerUp(opt);
+      expect(handleChange).toHaveBeenCalledWith("option2");
+    });
   });
 
   describe("selection", () => {
