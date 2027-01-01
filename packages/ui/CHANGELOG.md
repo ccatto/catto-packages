@@ -5,6 +5,21 @@ All notable changes to @ccatto/ui will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.34.3] - 2027-01-01
+
+### Fixed
+
+- **`SelectCatto` no longer hard-crashes on an out-of-range `theme` / `variant` / `size` prop.**
+  The trigger and dropdown-item styles indexed `variantStyles[theme][variant]` where the map only
+  has `light` / `dark`, so a bogus `theme` (e.g. `theme="dusk"`, valid on `SearchableSelectCatto`
+  but not here) made the lookup `undefined` and the next read threw
+  "Cannot read properties of undefined (reading 'default')", white-screening the page. All
+  style-map lookups now fall back to the default (`dark` / `default` / `md`) via a runtime-safe
+  resolver, with a one-time dev-only `console.warn` naming the unknown value. The TS types stay
+  strict (this is a runtime safety net, not a widening) and valid usages are unchanged.
+- **`TooltipCatto`** hardened the same way: an out-of-range `variant` no longer throws on the
+  `arrowColors[variant][position]` lookup (falls back to the default variant).
+
 ## [1.34.2] - 2027-01-01
 
 ### Changed

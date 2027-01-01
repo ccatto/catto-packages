@@ -16,6 +16,55 @@ import {
 type SelectVariant = "default" | "primary" | "secondary" | "outline" | "ghost";
 type SelectSize = "sm" | "md" | "lg";
 type SelectTheme = "light" | "dark";
+
+// One-time dev warning for an out-of-range style key. Silent in production and
+// after the first warning for a given key (no per-render spam).
+const warnedStyleKeys = new Set<string>();
+function warnUnknownStyleKey(
+  prop: string,
+  value: string,
+  fallback: string,
+  valid: string[],
+): void {
+  if (process.env.NODE_ENV === "production") return;
+  const k = `${prop}.${value}`;
+  if (warnedStyleKeys.has(k)) return;
+  warnedStyleKeys.add(k);
+  // eslint-disable-next-line no-console
+  console.warn(
+    `SelectCatto: unknown ${prop} "${value}"; falling back to "${fallback}". Valid: ${valid.join(
+      ", ",
+    )}.`,
+  );
+}
+
+// Runtime safety net for style-map lookups. A JS caller can pass an out-of-range
+// theme/variant/size that bypasses the strict TS types; an undefined map lookup
+// (e.g. variantStyles["dusk"]) would then throw and white-screen the consuming
+// app. This returns the default style instead of throwing. It widens nothing -
+// the TS types stay strict.
+function resolveStyle<T>(
+  map: Record<string, T>,
+  key: string,
+  fallbackKey: string,
+  prop: string,
+  valid: string[],
+): T {
+  const hit = map[key];
+  if (hit !== undefined) return hit;
+  warnUnknownStyleKey(prop, key, fallbackKey, valid);
+  return map[fallbackKey];
+}
+
+const SELECT_THEME_KEYS = ["light", "dark"];
+const SELECT_VARIANT_KEYS = [
+  "default",
+  "primary",
+  "secondary",
+  "outline",
+  "ghost",
+];
+const SELECT_SIZE_KEYS = ["sm", "md", "lg"];
 type SelectWidth =
   | "auto"
   | "full"
@@ -188,6 +237,30 @@ const SelectCatto = forwardRef<HTMLDivElement, SelectCattoProps>(
       lg: "px-6 py-3 text-lg",
     };
 
+    // Runtime-safe trigger styles (fall back to dark / default / md if a caller
+    // passes an out-of-range prop, instead of throwing on an undefined lookup).
+    const triggerThemeStyles = resolveStyle(
+      variantStyles as Record<string, Record<string, string>>,
+      theme,
+      "dark",
+      "theme",
+      SELECT_THEME_KEYS,
+    );
+    const triggerVariantStyles = resolveStyle(
+      triggerThemeStyles,
+      variant,
+      "default",
+      "variant",
+      SELECT_VARIANT_KEYS,
+    );
+    const triggerSizeStyles = resolveStyle(
+      sizeStyles as Record<string, string>,
+      size,
+      "md",
+      "size",
+      SELECT_SIZE_KEYS,
+    );
+
     const getDropdownItemStyles = (isSelected: boolean) => {
       // rounded-md so the highlight background never shows a square corner
       // against the menu's rounded, clipped container (menu has p-1 to inset).
@@ -232,7 +305,21 @@ const SelectCatto = forwardRef<HTMLDivElement, SelectCattoProps>(
         },
       };
 
-      return `${baseStyles} ${variantSpecificStyles[theme][variant]}`;
+      const itemThemeStyles = resolveStyle(
+        variantSpecificStyles as Record<string, Record<string, string>>,
+        theme,
+        "dark",
+        "theme",
+        SELECT_THEME_KEYS,
+      );
+      const itemVariantStyles = resolveStyle(
+        itemThemeStyles,
+        variant,
+        "default",
+        "variant",
+        SELECT_VARIANT_KEYS,
+      );
+      return `${baseStyles} ${itemVariantStyles}`;
     };
 
     const getLabelStyles = () => {
@@ -296,8 +383,8 @@ const SelectCatto = forwardRef<HTMLDivElement, SelectCattoProps>(
         >
           <div
             className={`flex w-full cursor-pointer items-center justify-between rounded-lg transition-colors duration-200 ${
-              sizeStyles[size]
-            } ${variantStyles[theme][variant]} ${
+              triggerSizeStyles
+            } ${triggerVariantStyles} ${
               disabled ? "cursor-not-allowed opacity-50" : ""
             } ${error ? "border-red-500 ring-1 ring-red-500" : ""} ${
               isOpen ? "ring-2 ring-theme-primary" : ""

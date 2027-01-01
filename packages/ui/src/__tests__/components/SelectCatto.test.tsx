@@ -721,4 +721,33 @@ describe("SelectCatto", () => {
       expect(onChange).toHaveBeenCalledWith("option2");
     });
   });
+
+  describe("invalid props degrade instead of crashing", () => {
+    it("renders with an out-of-range theme/variant/size and does NOT throw", () => {
+      // JS callers bypass the strict TS types; a bogus theme like "dusk" must
+      // fall back to the default style, never throw an undefined map lookup that
+      // white-screens the consuming app.
+      const bogus = { theme: "dusk", variant: "bogus", size: "xxl" } as Record<
+        string,
+        unknown
+      >;
+      expect(() =>
+        render(
+          <SelectCatto
+            options={mockOptions}
+            value=""
+            onChange={vi.fn()}
+            {...bogus}
+          />
+        )
+      ).not.toThrow();
+
+      // The trigger renders, and opening the menu (which builds dropdown-item
+      // styles via the same maps) also does not throw.
+      const trigger = screen.getByRole("combobox");
+      expect(trigger).toBeInTheDocument();
+      fireEvent.pointerDown(trigger);
+      expect(screen.getByRole("listbox")).toBeInTheDocument();
+    });
+  });
 });
